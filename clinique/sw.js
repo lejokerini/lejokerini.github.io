@@ -1,5 +1,5 @@
 // Coach Clinique – service worker : garde l'appli disponible hors connexion.
-const CACHE = 'coach-clinique-v1';
+const CACHE = 'coach-clinique-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

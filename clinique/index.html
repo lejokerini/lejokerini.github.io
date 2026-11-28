@@ -14,14 +14,14 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-/* VOICE   calme, clinique, précis : un outil de terrain qui se lit d'un coup d'œil
+/* VOICE   calme, clinique, précis : un outil de terrain dont chaque consigne a sa source
    IDEA    le carnet du coach et le chrono mural de la salle
-   PICTURE le chrono : trois couloirs N1, N2, N3 qui montrent qui travaille et qui récupère
+   PICTURE le chrono : bloc émeraude pendant l'effort, rose pendant la récupération, versions N1 à N3 dessous
    COLOUR  blanc, bloc émeraude #00a86b, rose pâle #ffd6e0, noir ; nuit #04140d. TYPE grotesque système 800
    LAYOUT  appli mobile : en-tête, contenu 760 px max, barre d'onglets en bas */
-:root{--bg:#fff;--ink:#0b0f0d;--mut:#4d5853;--line:#e2e8e4;--card:#f3f7f5;--em:#00a86b;--emk:#00784c;--pk:#ffd6e0;--pkk:#8a2a42;--n1:#e9839e;--n3:#0b0f0d;--n3k:#fff;--stop:#c8243a;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#04140d;--ink:#e8f5ee;--mut:#9db5aa;--line:#183629;--card:#0b2419;--emk:#3ddc97;--pk:#4b2532;--pkk:#ffd6e0;--n1:#f29ab1;--n3:#e8f5ee;--n3k:#04140d;--stop:#ff6b7d;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#04140d;--ink:#e8f5ee;--mut:#9db5aa;--line:#183629;--card:#0b2419;--emk:#3ddc97;--pk:#4b2532;--pkk:#ffd6e0;--n1:#f29ab1;--n3:#e8f5ee;--n3k:#04140d;--stop:#ff6b7d;color-scheme:dark}
+:root{--bg:#fff;--ink:#0b0f0d;--mut:#4d5853;--line:#e2e8e4;--card:#f3f7f5;--em:#00a86b;--emk:#00784c;--pk:#ffd6e0;--pkk:#8a2a42;--n3:#0b0f0d;--n3k:#fff;--stop:#c8243a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#04140d;--ink:#e8f5ee;--mut:#9db5aa;--line:#183629;--card:#0b2419;--emk:#3ddc97;--pk:#4b2532;--pkk:#ffd6e0;--n3:#e8f5ee;--n3k:#04140d;--stop:#ff6b7d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#04140d;--ink:#e8f5ee;--mut:#9db5aa;--line:#183629;--card:#0b2419;--emk:#3ddc97;--pk:#4b2532;--pkk:#ffd6e0;--n3:#e8f5ee;--n3k:#04140d;--stop:#ff6b7d;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -44,28 +44,32 @@ main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .lead{font-size:17px}.mut{color:var(--mut)}.sm{font-size:14px}
 .btn{min-height:48px;border:0;border-radius:24px;padding:0 20px;font:inherit;font-weight:700;background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn.em{background:var(--em);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--em);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg{display:flex;background:var(--card);border-radius:24px;padding:4px;gap:4px}
 .seg button{flex:1;min-height:40px;border:0;border-radius:20px;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg[data-lock="1"]{opacity:.5}
 .scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--em);background:var(--em);color:#fff}
 .lv{display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:24px;padding:0 8px;border-radius:12px;font-size:13px;font-weight:800;white-space:nowrap}
 .l1{background:var(--pk);color:var(--pkk)}.l2{background:var(--em);color:#fff}.l3{background:var(--n3);color:var(--n3k)}
+.ev{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;margin:2px 6px 2px 0}
+.ev.v{background:var(--em);color:#fff}.ev.r{border:2px solid var(--ink);padding:0 8px}.ev.p{background:var(--pk);color:var(--pkk)}
+.src{font-size:13px;color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--line)}
 th{font-size:14px;color:var(--mut);font-weight:700}
 .time{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0}
-.time b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.time b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
 .time div{padding-bottom:12px;border-bottom:1px solid var(--line)}
 .check{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .check input{width:24px;height:24px;accent-color:var(--em);flex:none}
 #mat .check input:checked+span{color:var(--mut);text-decoration:line-through}
 .ex{background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0}
 .ex h3{margin:0 0 6px}
-.ex .lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:start;margin:6px 0}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:start;margin:8px 0}
 .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mut);margin-inline-end:10px}
 .tag.sol{color:var(--pkk)}
 input[type=number],input[type=search]{width:100%;min-height:48px;font:inherit;font-size:17px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -74,35 +78,30 @@ label.f{display:block;font-weight:700;margin:14px 0 6px}
 .stop h2{color:var(--stop);margin-top:0}
 .banner{display:flex;gap:12px;align-items:flex-start;background:var(--pk);color:var(--pkk);border-radius:16px;padding:14px 16px;margin:0 0 12px}
 .banner button{flex:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;min-height:44px;min-width:44px;cursor:pointer}
-/* chrono */
 .clockband{background:var(--em);color:#fff;border-radius:22px;padding:18px 18px 16px;margin:4px 0 14px;transition:background .3s}
-.clockband.pa{background:var(--pk);color:var(--pkk)}.clockband.done{background:var(--n3);color:var(--n3k)}
+.clockband.rc{background:var(--pk);color:var(--pkk)}.clockband.done{background:var(--n3);color:var(--n3k)}
 .clockband .meta{font-size:15px;font-weight:700;opacity:.9}
 .clockband .nm{font-size:clamp(24px,7vw,34px);font-weight:800;line-height:1.1;margin:4px 0 0}
 .clock{font-size:clamp(84px,26vw,150px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:6px 0 4px}
-.prog{height:8px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}.clockband.pa .prog{background:rgba(138,42,66,.2)}
+.prog{height:8px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden}.clockband.rc .prog{background:rgba(138,42,66,.2)}
 .prog i{display:block;height:100%;width:0;background:currentColor}
 .next{font-size:15px;margin-top:10px;opacity:.92}
-.lane{display:grid;grid-template-columns:5em minmax(0,1fr) 7.6em;gap:10px;align-items:center;margin:10px 0}
-.bar{position:relative;height:30px;border-radius:9px;background:var(--line);overflow:hidden}
-.bar .w{position:absolute;inset:0 auto 0 0}
-.bar .cur{position:absolute;top:0;bottom:0;width:5px;margin-left:-2.5px;background:var(--bg);box-shadow:0 0 0 2px var(--ink);left:0}
-.lane .st{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.lane.off .bar{opacity:.35}
 .ctrl{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;margin:16px 0}
 .ctrl .btn{width:100%}
 .big{min-height:60px;font-size:19px;border-radius:30px}
 .result{font-size:clamp(40px,12vw,64px);font-weight:800;line-height:1;margin:6px 0}
+.yn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.yn .seg{min-width:150px}
 details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:700;min-height:32px}
-.src li{font-size:14px}
+.refs li{font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:13px;font-weight:700}.stack td:empty{display:none}.lane{grid-template-columns:5em minmax(0,1fr) 6.8em}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:13px;font-weight:700}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top">
-  <div class="ti"><b>Coach Clinique</b><small id="net">Renforcement et circuit · 3 niveaux</small></div>
+  <div class="ti"><b>Coach Clinique</b><small id="net">Consignes sourcées · 3 niveaux</small></div>
   <a class="stopbtn" href="#securite">Signes d'arrêt</a>
 </header>
 
@@ -114,125 +113,120 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
     <button type="button" id="installx" aria-label="Fermer">✕</button>
   </div>
   <h1>Séance circuit · 45 min</h1>
-  <p class="lead">Tout debout ou assis, sans passage au sol. Tout le monde change d'atelier en même temps, chacun dans la version de son niveau.</p>
+  <p class="lead">Format testé en psychiatrie : 10 min d'échauffement, un circuit où chaque atelier dure 1 min d'effort puis 30 s de récupération, 5 min de retour au calme. Répétitions et charges adaptées à chacun.</p>
+  <p class="src">Source : Firth et al. 2017, circuit en soins psychiatriques résidentiels (étude pilote).</p>
   <div class="time">
-    <b>0 → 10</b><div><strong>Accueil + échauffement</strong><br><span class="mut sm">Liste des patients autorisés, 3 questions, niveaux, échauffement progressif</span></div>
-    <b>10 → 38</b><div><strong>Circuit</strong><br><span class="mut sm">8 ateliers de 60 s, 3 tours, 2 min de pause entre les tours</span></div>
-    <b>38 → 45</b><div><strong>Retour au calme</strong><br><span class="mut sm">Marche lente, respiration, étirements doux, tour de ressenti</span></div>
+    <b>−5 → 0</b><div><strong>Accueil</strong><br><span class="mut sm">Liste des patients autorisés, 3 questions, niveaux</span></div>
+    <b>0 → 10</b><div><strong>Échauffement</strong><br><span class="mut sm">Échauffement du programme Otago + montée progressive</span></div>
+    <b>10 → 36</b><div><strong>Circuit</strong><br><span class="mut sm">2 tours de 8 ateliers (1 min d'effort, 30 s de récupération), 2 min de pause eau entre les tours</span></div>
+    <b>36 → 41</b><div><strong>Retour au calme</strong><br><span class="mut sm">Marche lente, étirements doux</span></div>
+    <b>41 → 45</b><div><strong>Transmissions</strong><br><span class="mut sm">Présents, incidents, observations à l'infirmier</span></div>
   </div>
   <a class="btn em big" href="#chrono" style="width:100%">Ouvrir le chrono du circuit</a>
+  <p class="sm mut">Séance de 60 min : passe à 3 tours dans le chrono (le circuit de l'étude durait 45 min).</p>
 
   <h2>Les 3 questions d'accueil</h2>
   <ol><li>« Comment tu as dormi ? »</li><li>« Tu as des vertiges ou des douleurs aujourd'hui ? »</li><li>« Ton traitement a changé ces derniers jours ? »</li></ol>
-  <p>Une réponse inquiétante → niveau 1 pour la séance et un mot à l'infirmier.</p>
+  <p>Une réponse inquiétante → niveau 1 pour la séance et un mot à l'infirmier. <span class="src">Base : effets des traitements, onglet Sécurité.</span></p>
 
-  <h2>Attribution des niveaux</h2>
-  <ul>
-    <li>Patients déjà testés : grille de l'onglet Tests.</li>
-    <li>Nouveaux patients : niveau 1 d'office, puis observe le premier tour et fais monter si c'est trop facile.</li>
-    <li>Niveau 3 seulement avec le feu vert médical.</li>
-    <li>Une gommette par niveau sur le badge ou la main : <span class="lv l1">● N1</span> <span class="lv l2">●● N2</span> <span class="lv l3">●●● N3</span></li>
-  </ul>
+  <h2>Les niveaux viennent du test SPPB</h2>
+  <table class="stack"><thead><tr><th>Score SPPB</th><th>Catégorie validée</th><th>Dans le circuit</th></tr></thead><tbody>
+    <tr><td>0 à 3</td><td>Limitation sévère (Vivifrail A)</td><td>Pas de circuit collectif : programme individuel avec l'équipe</td></tr>
+    <tr><td>4 à 6</td><td>Fragilité (Vivifrail B)</td><td><span class="lv l1">● N1</span></td></tr>
+    <tr><td>7 à 9</td><td>Pré-fragilité (Vivifrail C)</td><td><span class="lv l2">●● N2</span></td></tr>
+    <tr><td>10 à 12</td><td>Robuste (Vivifrail D)</td><td><span class="lv l3">●●● N3</span> avec feu vert médical, sinon N2</td></tr>
+  </tbody></table>
+  <p class="sm">Calcul du score dans l'onglet Tests. Patient pas encore testé : N1. <span class="src">Sources : Guralnik 1994 ; classement Vivifrail ; HAS 2022 pour le feu vert.</span></p>
 
   <h2>Matériel</h2>
   <div id="mat"></div>
   <p><button type="button" class="btn ghost" id="matreset">Tout décocher</button></p>
-  <p class="sm mut">Place côte à côte les ateliers 3 (boxe), 4 (marche) et 6 (équilibre), et mets-toi entre eux. Montre chaque atelier en 20 secondes avant de commencer.</p>
 
-  <h2>Échauffement · 7 min</h2>
-  <p>On monte jusqu'à 3 ou 4 sur 10 : le patient doit pouvoir parler par phrases.</p>
-  <table class="stack"><thead><tr><th>Durée</th><th>Debout</th><th>Version assise</th></tr></thead><tbody>
-    <tr><td>1 min 30</td><td>Marche sur place, bras qui balancent</td><td>Pieds qui marchent, bras qui balancent</td></tr>
-    <tr><td>1 min 30</td><td>Cercles d'épaules, rotations du buste, chevilles</td><td>Identique, assis</td></tr>
-    <tr><td>1 min</td><td>8 assis-debout lents</td><td>8 élévations des genoux</td></tr>
-    <tr><td>1 min 30</td><td>Pas chassés, puis garde de boxe et déplacements</td><td>Garde de boxe, directs lents</td></tr>
-    <tr><td>1 min 30</td><td>Shadow léger : 2 × 30 s de directs, 15 s de repos</td><td>Directs lents</td></tr>
+  <h2>Échauffement · 10 min</h2>
+  <table class="stack"><thead><tr><th>Durée</th><th>Exercice</th><th>Version assise</th></tr></thead><tbody>
+    <tr><td>2 min</td><td>Marche sur place</td><td>Pieds qui marchent, assis</td></tr>
+    <tr><td>1 min</td><td>Rotations de tête lentes</td><td>Identique</td></tr>
+    <tr><td>1 min</td><td>Rentrer le menton (rétraction du cou)</td><td>Identique</td></tr>
+    <tr><td>1 min</td><td>Extension du dos debout, mains sur les hanches</td><td>Assis au bord de la chaise</td></tr>
+    <tr><td>1 min</td><td>Rotations du tronc</td><td>Identique</td></tr>
+    <tr><td>1 min</td><td>Mobilité des chevilles</td><td>Identique</td></tr>
+    <tr><td>3 min</td><td>Montée progressive : marche rapide puis montées de genoux</td><td>Marche assise plus rapide</td></tr>
   </tbody></table>
-  <p class="sm mut">Repère qui a du mal à se lever, qui tremble ou qui a le regard absent : ces patients restent en niveau 1.</p>
+  <p class="src">Les 6 premiers exercices sont l'échauffement du programme Otago. Fin de l'échauffement : le patient parle encore en phrases (test de la parole).</p>
 
   <h2>Les 8 ateliers</h2>
+  <p class="sm">Chaque atelier : 1 min d'effort, 30 s de récupération. Le niveau change la version et la charge, pas le temps.</p>
   <div class="seg" id="stseg" role="group" aria-label="Niveau affiché"></div>
   <div id="stlist"></div>
 
-  <h2>Temps par niveau</h2>
+  <h2>Intensité par niveau</h2>
   <table class="stack"><thead><tr><th>Paramètre</th><th>N1 ●</th><th>N2 ●●</th><th>N3 ●●●</th></tr></thead><tbody>
-    <tr><td>Effort / récup sur 60 s</td><td>30 s / 30 s</td><td>40 s / 20 s</td><td>45 s / 15 s</td></tr>
-    <tr><td>Tours</td><td>2, le 3e en marche lente ou repos</td><td>3</td><td>3</td></tr>
-    <tr><td>Effort ressenti visé</td><td>3 à 4 sur 10</td><td>5 à 6 sur 10</td><td>6 à 7 sur 10</td></tr>
-    <tr><td>Répétitions en réserve</td><td>4 ou plus</td><td>2 à 3</td><td>1 à 2</td></tr>
+    <tr><td>Effort / récup</td><td>60 s / 30 s, à son rythme</td><td>60 s / 30 s</td><td>60 s / 30 s</td></tr>
+    <tr><td>Échelle OMNI (0-10)</td><td>4 à 6</td><td>6 à 7</td><td>7 à 8</td></tr>
+    <tr><td>Test de la parole</td><td>Parle en phrases</td><td>Phrases courtes</td><td>Quelques mots</td></tr>
+    <tr><td>Charge</td><td>Poids du corps, appui</td><td>Élastique moyen, haltères légers</td><td>Haltères, élastique fort</td></tr>
   </tbody></table>
-  <p class="sm">Pendant la récup, demande l'effort ressenti. Au-dessus de la cible : version du niveau en dessous. À 2 sur 10 en parlant sans peine : on monte d'un cran.</p>
+  <p class="src">Sources : Firth 2017 (effort vigoureux, charges adaptées) ; échelle OMNI validée (Robertson 2003) ; test de la parole (Reed et Pipe 2014) ; ACSM 2019 (dernières répétitions à environ 8/10) ; départ bas chez les personnes fragiles (NSCA, Fragala 2019).</p>
 
-  <h2>Retour au calme · 7 min</h2>
+  <h2>Retour au calme · 5 min</h2>
   <ol>
-    <li><b>Marche lente, 2 min</b> : inspirer 4 s, expirer 6 s.</li>
-    <li><b>Étirements doux debout</b>, main sur une chaise, 20 à 30 s chacun : mollets, avant des cuisses, poitrine contre un mur, haut du dos.</li>
-    <li><b>Retour assis, 1 min</b> : 5 respirations lentes, puis on se lève doucement.</li>
-    <li><b>Tour de ressenti, facultatif</b> : un mot ou un chiffre de 0 à 10 sur son énergie.</li>
+    <li><b>Marche lente, 2 min.</b></li>
+    <li><b>Étirements doux, main sur une chaise, 3 min</b> : mollets, arrière des cuisses, poitrine contre un mur.</li>
   </ol>
   <p>Avant de partir, transmets à l'infirmier les présents, les incidents et tout ce qui t'a semblé inhabituel.</p>
 
   <h2>Variables à moduler</h2>
   <p>Une seule variable à la fois, sur un patient à la fois.</p>
-  <table class="stack"><thead><tr><th>Variable</th><th>Pour faciliter</th><th>Pour corser</th></tr></thead><tbody>
-    <tr><td>Temps d'effort</td><td>20 s</td><td>45 à 50 s</td></tr>
-    <tr><td>Récupération</td><td>Plus longue, assis</td><td>Plus courte, debout</td></tr>
-    <tr><td>Charge ou élastique</td><td>Plus léger, poids du corps</td><td>Plus lourd</td></tr>
-    <tr><td>Amplitude</td><td>Partielle, sans douleur</td><td>Complète</td></tr>
-    <tr><td>Tempo</td><td>Rythme naturel</td><td>Descente en 3 s ou pause de 2 s</td></tr>
-    <tr><td>Base d'appui</td><td>Pieds écartés, main au mur</td><td>Pieds rapprochés, une jambe</td></tr>
-    <tr><td>Position</td><td>Assis</td><td>Debout, puis en fente</td></tr>
-    <tr><td>Coordination</td><td>Un seul geste</td><td>Combinaisons, double tâche</td></tr>
-    <tr><td>Vitesse</td><td>Lente et contrôlée</td><td>Montée explosive (N3 seulement)</td></tr>
-    <tr><td>Tours</td><td>2</td><td>3</td></tr>
+  <table class="stack"><thead><tr><th>Variable</th><th>Pour faciliter</th><th>Pour corser</th><th>Source</th></tr></thead><tbody>
+    <tr><td>Charge</td><td>Plus légère</td><td>+2 à 10 % si 1 à 2 répétitions de plus que l'objectif</td><td>ACSM 2009</td></tr>
+    <tr><td>Répétitions</td><td>Moins, plus lentes</td><td>Plus dans la minute</td><td>ACSM 2009</td></tr>
+    <tr><td>Récupération</td><td>Plus longue</td><td>Plus courte</td><td>ACSM 2009</td></tr>
+    <tr><td>Vitesse</td><td>Lente et contrôlée</td><td>Montée rapide, charge légère (N3)</td><td>ACSM 2009, NSCA</td></tr>
+    <tr><td>Volume</td><td>2 tours</td><td>3 tours</td><td>ACSM 2009</td></tr>
+    <tr><td>Appui</td><td>Deux mains sur un support</td><td>Une main, puis sans appui</td><td>Otago</td></tr>
   </tbody></table>
   <h3>Formats pour les prochaines séances</h3>
   <ul>
-    <li><b>Défi collectif</b> : le groupe additionne ses répétitions vers un objectif commun, sans classement.</li>
-    <li><b>Carte à choisir</b> : à chaque atelier, le patient choisit entre deux versions.</li>
-    <li><b>Binômes de même niveau</b> : l'un travaille, l'autre compte et encourage.</li>
-    <li><b>Circuit musical</b> : on change d'atelier quand la musique s'arrête.</li>
-    <li><b>Circuit boxe</b> : tous les ateliers en boxe sans contact, respiration lente à chaque récup.</li>
+    <li><b>Carte à choisir</b> : à chaque atelier, le patient choisit entre deux versions. <span class="src">La motivation autonome réduit les abandons (Vancampfort 2021).</span></li>
+    <li><b>Séance de 60 min</b> : 3 tours, comme le format de 45 min de circuit de l'étude. <span class="src">Firth 2017.</span></li>
+    <li><b>Circuit boxe sans contact</b> : possible, mais preuves seulement préliminaires. <span class="src">Bozdarov 2022.</span></li>
   </ul>
 </section>
 
 <!-- ================= CHRONO ================= -->
 <section id="v-chrono" hidden>
   <div class="clockband" id="band">
-    <div class="meta" id="cmeta">Prêt · Tour 1 / 3</div>
+    <div class="meta" id="cmeta">Prêt · Tour 1 / 2</div>
     <div class="nm" id="cname">Assis-debout</div>
     <div class="clock" id="clock" aria-live="off">1:00</div>
     <div class="prog"><i id="cprog"></i></div>
-    <div class="next" id="cnext">Ensuite : Tirage à l'élastique</div>
+    <div class="next" id="cnext">Ensuite : récupération 30 s</div>
   </div>
-  <div class="lane" id="lane0"><span class="lv l1">● N1</span><div class="bar"><div class="w" style="width:50%;background:var(--n1)"></div><div class="cur"></div></div><span class="st">Effort · 30 s</span></div>
-  <div class="lane" id="lane1"><span class="lv l2">●● N2</span><div class="bar"><div class="w" style="width:66.67%;background:var(--em)"></div><div class="cur"></div></div><span class="st">Effort · 40 s</span></div>
-  <div class="lane" id="lane2"><span class="lv l3">●●● N3</span><div class="bar"><div class="w" style="width:75%;background:var(--n3)"></div><div class="cur"></div></div><span class="st">Effort · 45 s</span></div>
+  <div id="vers"></div>
   <div class="ctrl">
-    <button type="button" class="btn ghost" id="bprev" aria-label="Atelier précédent">◀︎</button>
+    <button type="button" class="btn ghost" id="bprev" aria-label="Étape précédente">◀︎</button>
     <button type="button" class="btn em big" id="bgo">Démarrer</button>
-    <button type="button" class="btn ghost" id="bnext" aria-label="Atelier suivant">▶︎</button>
+    <button type="button" class="btn ghost" id="bnext" aria-label="Étape suivante">▶︎</button>
   </div>
   <div class="row" style="justify-content:space-between">
     <button type="button" class="btn ghost" id="breset">Remettre à zéro</button>
     <button type="button" class="btn ghost" id="bsnd" aria-pressed="true">Son activé</button>
   </div>
   <h3>Réglages</h3>
-  <p class="sm mut">Modifiables quand le chrono est à l'arrêt.</p>
+  <p class="sm mut">Modifiables quand le chrono est remis à zéro.</p>
   <label class="f">Nombre de tours</label>
   <div class="seg" id="segR" role="group" aria-label="Nombre de tours"></div>
-  <label class="f">Pause entre les tours</label>
+  <label class="f">Pause eau entre les tours</label>
   <div class="seg" id="segP" role="group" aria-label="Pause entre les tours"></div>
   <div class="card sm">
     <b>Les signaux sonores</b>
     <ul>
-      <li>Bip long aigu : on change d'atelier.</li>
-      <li>1 bip grave : fin d'effort du niveau 1 (à 30 s).</li>
-      <li>2 bips graves : fin d'effort du niveau 2 (à 40 s).</li>
-      <li>3 bips graves : fin d'effort du niveau 3 (à 45 s).</li>
-      <li>3 petits bips : compte à rebours avant l'atelier suivant.</li>
+      <li>Bip long aigu : début de l'effort (1 min).</li>
+      <li>2 bips graves : récupération (30 s), on change d'atelier.</li>
+      <li>3 petits bips : compte à rebours avant chaque changement.</li>
     </ul>
-    <p>Sur iPhone, si tu n'entends rien, désactive le mode silencieux. L'écran reste allumé pendant le circuit quand le téléphone le permet.</p>
+    <p>Format 1 min / 30 s : Firth 2017. La pause eau entre les tours tient compte de la moins bonne tolérance à la chaleur sous certains traitements.</p>
+    <p>Sur iPhone, si tu n'entends rien, désactive le mode silencieux.</p>
   </div>
 </section>
 
@@ -240,47 +234,67 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 <section id="v-exercices" hidden>
   <h1>Exercices</h1>
   <p class="mut" id="excount"></p>
-  <input type="search" id="q" placeholder="Rechercher : fente, épaule, sac…" aria-label="Rechercher un exercice">
+  <p class="sm"><span class="ev v">✔ Testé</span> issu d'un programme ou d'un test évalué en essais (Otago, SPPB, aérobie) · <span class="ev r">◆ Recommandé</span> par la NSCA ou l'ACSM, ou exercice d'une étude en psychiatrie · <span class="ev p">○ Préliminaire</span> premières études seulement</p>
+  <input type="search" id="q" placeholder="Rechercher : fente, talon, sac…" aria-label="Rechercher un exercice">
   <div class="scroll" id="zones" style="margin:12px 0" role="group" aria-label="Zone"></div>
   <div class="seg" id="exseg" role="group" aria-label="Niveau affiché"></div>
-  <p class="sm mut">Règle de douleur : 3/10 au maximum pendant l'effort, revenue à la normale le lendemain matin. Sinon, réduis amplitude ou charge.</p>
+  <div class="card sm"><b>Douleur pendant l'exercice</b> : jusqu'à 5/10 accepté. Elle doit revenir à son niveau habituel le lendemain matin et ne pas augmenter d'une semaine à l'autre. Sinon, réduis amplitude ou charge. <span class="src">Modèle de suivi de la douleur testé en essai randomisé (Silbernagel 2007) ; exercices modérément douloureux non nuisibles (Smith 2017).</span></div>
   <div id="exlist"></div>
 </section>
 
 <!-- ================= TESTS ================= -->
 <section id="v-tests" hidden>
-  <h1>Classer un patient</h1>
-  <p>Trois tests, 5 minutes environ. Le patient prend le niveau de son test le plus faible. Rien n'est enregistré.</p>
-  <label class="f" for="t1">Lever de chaise en 30 s (nombre de levers)</label>
-  <input type="number" id="t1" inputmode="numeric" min="0" max="60">
-  <label class="f" for="t2">Timed Up and Go (secondes)</label>
-  <input type="number" id="t2" inputmode="decimal" min="0" max="120" step="0.1">
-  <label class="f" for="t3">Appui sur une jambe, yeux ouverts (secondes, max 30)</label>
-  <input type="number" id="t3" inputmode="decimal" min="0" max="30" step="0.1">
-  <label class="check" style="margin-top:12px"><input type="checkbox" id="t4"><span>Situation qui impose le niveau 1 : début d'hospitalisation, traitement nouveau, vertiges, sevrage, mauvaise nuit</span></label>
-  <label class="check"><input type="checkbox" id="t5"><span>Feu vert médical pour le niveau 3</span></label>
+  <h1>Test SPPB</h1>
+  <p>Batterie validée en trois épreuves : équilibre, marche de 4 m, 5 levers de chaise. Score sur 12, environ 10 minutes. Rien n'est enregistré.</p>
+  <p class="src">Guralnik 1994 : lié à l'incapacité et prédictif de la mortalité et de l'entrée en institution. Barème du guide COSA.</p>
+
+  <h2>1. Équilibre</h2>
+  <div class="yn"><span>Pieds joints, tenu 10 s ?</span><div class="seg" id="b1" role="group"></div></div>
+  <div class="yn"><span>Semi-tandem (talon contre le gros orteil), tenu 10 s ?</span><div class="seg" id="b2" role="group"></div></div>
+  <label class="f" for="b3">Tandem (talon-pointe) : secondes tenues, 10 max</label>
+  <input type="number" id="b3" inputmode="decimal" min="0" max="10" step="0.1">
+  <p class="sm mut">Si une position échoue, on ne fait pas la suivante (0 point).</p>
+
+  <h2>2. Marche de 4 m</h2>
+  <label class="f" for="g1">Meilleur de 2 essais, allure habituelle (secondes)</label>
+  <input type="number" id="g1" inputmode="decimal" min="0" max="120" step="0.01">
+  <label class="check"><input type="checkbox" id="g0"><span>Incapable de marcher 4 m</span></label>
+
+  <h2>3. Cinq levers de chaise</h2>
+  <label class="f" for="c1">Temps pour 5 levers, bras croisés (secondes)</label>
+  <input type="number" id="c1" inputmode="decimal" min="0" max="120" step="0.01">
+  <label class="check"><input type="checkbox" id="c0"><span>Incapable, ou plus de 60 s</span></label>
+
+  <h2>Contexte</h2>
+  <label class="check"><input type="checkbox" id="x1"><span>2 chutes ou plus dans l'année, ou 1 chute ayant demandé des soins (critère Vivifrail)</span></label>
+  <label class="check"><input type="checkbox" id="x2"><span>Situation du jour qui impose le niveau 1 : traitement nouveau, vertiges, sevrage, mauvaise nuit</span></label>
+  <label class="check"><input type="checkbox" id="x3"><span>Feu vert médical pour le niveau 3</span></label>
+
   <div class="card">
-    <div class="mut sm" id="rlab">Niveau proposé</div>
+    <div class="mut sm">Score SPPB</div>
     <div class="result" id="res">—</div>
-    <div class="sm" id="rwhy">Saisis au moins un test.</div>
+    <div id="rcat" style="font-weight:700"></div>
+    <div class="sm" id="rwhy">Remplis les trois épreuves.</div>
   </div>
   <p><button type="button" class="btn ghost" id="tclear">Effacer</button></p>
 
-  <h2>Grille</h2>
-  <table class="stack"><thead><tr><th>Test</th><th>N1</th><th>N2</th><th>N3</th></tr></thead><tbody>
-    <tr><td>Lever de chaise 30 s</td><td>Moins de 10</td><td>10 à 15</td><td>Plus de 15</td></tr>
-    <tr><td>Timed Up and Go</td><td>Plus de 12 s</td><td>8 à 12 s</td><td>Moins de 8 s</td></tr>
-    <tr><td>Appui sur une jambe</td><td>Moins de 10 s</td><td>10 à 29 s</td><td>30 s</td></tr>
+  <h2>Barème</h2>
+  <table class="stack"><thead><tr><th>Épreuve</th><th>Points</th></tr></thead><tbody>
+    <tr><td>Pieds joints 10 s</td><td>1 point</td></tr>
+    <tr><td>Semi-tandem 10 s</td><td>1 point</td></tr>
+    <tr><td>Tandem</td><td>10 s : 2 · 3 à 9,99 s : 1 · moins de 3 s : 0</td></tr>
+    <tr><td>Marche 4 m</td><td>&lt; 4,82 s : 4 · 4,82-6,20 : 3 · 6,21-8,70 : 2 · &gt; 8,70 : 1 · incapable : 0</td></tr>
+    <tr><td>5 levers de chaise</td><td>≤ 11,19 s : 4 · 11,20-13,69 : 3 · 13,70-16,69 : 2 · ≥ 16,70 : 1 · incapable ou &gt; 60 s : 0</td></tr>
   </tbody></table>
-  <p class="sm mut">Repères de terrain tirés des normes publiées, pas des valeurs validées : ajuste-les à ton public.</p>
-  <h2>Comment faire les tests</h2>
-  <h3>Lever de chaise en 30 s</h3>
-  <p>Chaise sans accoudoirs calée contre un mur, bras croisés : on compte les levers complets en 30 s. Fiable et valide pour estimer la force des jambes (Jones 1999). Repère chez des 60-64 ans moyennement actifs : 12 à 17 levers pour les femmes, 14 à 19 pour les hommes.</p>
-  <h3>Timed Up and Go</h3>
-  <p>Se lever d'un fauteuil, marcher 3 m, demi-tour, revenir s'asseoir, à allure habituelle. Le temps est lié à l'équilibre et à l'autonomie (Podsiadlo 1991). Des adultes sains de 60 à 80 ans le font en 10 s ou moins.</p>
-  <h3>Appui sur une jambe</h3>
-  <p>Mains sur les hanches, chronométrer jusqu'à 30 s, meilleur de 3 essais. Ne pas tenir 5 s prédit les chutes avec blessure chez les personnes âgées (Springer 2007).</p>
-  <p class="sm">Pendant les tests, place-toi à côté du patient, avec un mur ou un dossier de chaise à portée de main.</p>
+  <p class="sm"><b>Limite :</b> le SPPB a été validé chez les personnes âgées. Chez l'adulte jeune, la plupart obtiennent 12 : l'intensité se règle alors avec l'échelle OMNI et le test de la parole.</p>
+
+  <h2>Tests de suivi</h2>
+  <p>Pour montrer les progrès, tous validés et fiables :</p>
+  <ul>
+    <li><b>Lever de chaise en 30 s</b> : nombre de levers, bras croisés. Mesure fiable et valide de la force des jambes (Jones 1999).</li>
+    <li><b>Timed Up and Go</b> : se lever, marcher 3 m, demi-tour, se rasseoir. Fiable, lié à l'équilibre et à l'autonomie (Podsiadlo 1991). Fiable aussi dans la schizophrénie (Lin 2024). À ne pas utiliser seul pour prédire les chutes (Barry 2014).</li>
+    <li><b>Appui sur une jambe</b> : jusqu'à 30 s, normes par âge (Springer 2007).</li>
+  </ul>
 </section>
 
 <!-- ================= SÉCURITÉ ================= -->
@@ -307,73 +321,61 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 
   <h2>Effets des traitements</h2>
   <table class="stack"><thead><tr><th>Ce que tu observes</th><th>Souvent en cause</th><th>Ce que tu adaptes</th></tr></thead><tbody>
-    <tr><td>Vertige en se levant, voile noir</td><td>Antipsychotiques (clozapine, quétiapine, rispéridone)</td><td>Transitions lentes, chaise à portée de main</td></tr>
-    <tr><td>Somnolence, réflexes ralentis</td><td>Antipsychotiques, benzodiazépines, hypnotiques</td><td>Consignes courtes + démonstration, pas de charge au-dessus de la tête en N1</td></tr>
+    <tr><td>Vertige en se levant, voile noir</td><td>Antipsychotiques (clozapine, quétiapine, rispéridone)</td><td>Se relever lentement, chaise à portée de main</td></tr>
+    <tr><td>Somnolence, réflexes ralentis</td><td>Antipsychotiques, benzodiazépines, hypnotiques</td><td>Consignes courtes, pas de charge au-dessus de la tête</td></tr>
     <tr><td>Tremblements, raideur, petits pas</td><td>Antipsychotiques</td><td>Équilibre surveillé, mouvements simples</td></tr>
     <tr><td>Mauvaise tolérance à la chaleur</td><td>Antipsychotiques, anticholinergiques</td><td>Salle aérée, eau, pauses</td></tr>
-    <tr><td>Sensibilité à la déshydratation</td><td>Lithium</td><td>Boire avant, pendant, après ; vomissements, tremblements marqués ou confusion → infirmier</td></tr>
-    <tr><td>Prise de poids</td><td>Antipsychotiques</td><td>Objectif affiché = énergie et forme, jamais le poids</td></tr>
+    <tr><td>Sensibilité à la déshydratation</td><td>Lithium</td><td>Boire ; vomissements, tremblements marqués ou confusion → infirmier</td></tr>
   </tbody></table>
+  <p class="src">Gugger 2011 ; Eur Geriatr Med 2023 ; Am J Psychiatry 2000 ; Cleveland Clinic.</p>
 
-  <h2>Doser l'effort</h2>
-  <table class="stack"><thead><tr><th>Paramètre</th><th>N1 Reprise</th><th>N2 Intermédiaire</th><th>N3 Avancé</th></tr></thead><tbody>
-    <tr><td>Séries</td><td>1 à 2</td><td>2 à 3</td><td>3</td></tr>
-    <tr><td>Répétitions</td><td>10 à 15, lent</td><td>8 à 12</td><td>6 à 12</td></tr>
-    <tr><td>Effort ressenti</td><td>3 à 4 sur 10</td><td>5 à 6 sur 10</td><td>6 à 8 sur 10</td></tr>
-    <tr><td>En réserve</td><td>4 ou plus</td><td>2 à 3</td><td>1 à 2</td></tr>
-    <tr><td>Repos</td><td>1 min 30 à 2 min</td><td>1 min à 1 min 30</td><td>1 à 2 min</td></tr>
-  </tbody></table>
-  <ul class="sm">
-    <li>Effort de 0 à 10 : 3 = modéré, 5 = dur, 7 = très dur, 10 = maximal.</li>
-    <li>« Combien tu aurais pu en faire encore ? » : 10/10 = 0 en réserve, 9 = 1, 8 = 2.</li>
-    <li>Une variable à la fois. Règle « 2 pour 2 » : 2 répétitions de plus que la cible, deux séances de suite → charge augmentée.</li>
-    <li>Jour difficile : on redescend d'un niveau, sans en faire un échec.</li>
+  <h2>Mesurer l'intensité</h2>
+  <ul>
+    <li><b>Échelle OMNI (0 à 10)</b>, validée pour la musculation : 0 extrêmement facile, 2 facile, 4 plutôt facile, 6 plutôt difficile, 8 difficile, 10 extrêmement difficile. Elle donne les mêmes résultats que l'échelle de Borg. <span class="src">Robertson 2003 ; Lagally 2006.</span></li>
+    <li><b>Test de la parole</b> pour le cardio : parler confortablement = sous le seuil ventilatoire, intensité modérée. <span class="src">Reed et Pipe 2014 ; revue systématique 2022.</span></li>
+    <li><b>Répétitions en réserve</b> : « Combien tu aurais pu en faire encore ? ». Validé chez des pratiquants de musculation, peu étudié chez les patients. <span class="src">Zourdos 2016.</span></li>
   </ul>
+
+  <h2>Doser et progresser</h2>
+  <table class="stack"><thead><tr><th>Paramètre</th><th>Débutant ou fragile</th><th>Intermédiaire et avancé</th></tr></thead><tbody>
+    <tr><td>Séries</td><td>1 au début, puis 2 à 3</td><td>2 à 3</td></tr>
+    <tr><td>Répétitions</td><td>10 à 15</td><td>6 à 12</td></tr>
+    <tr><td>Charge de départ</td><td>20 à 30 % du maximum chez les fragiles</td><td>50 à 70 % du maximum</td></tr>
+    <tr><td>Repos</td><td>Environ 2 min</td><td>1 à 2 min</td></tr>
+    <tr><td>Fréquence</td><td>2 à 3 fois par semaine</td><td>2 à 3 fois par semaine</td></tr>
+  </tbody></table>
+  <p><b>Progression</b> : +2 à 10 % de charge quand le patient fait 1 à 2 répétitions de plus que l'objectif. Aller à l'échec n'apporte rien de plus. <span class="src">NSCA, Fragala 2019 ; ACSM 2009.</span></p>
 
   <h2>Posture d'animation</h2>
   <ul>
-    <li>Propose au lieu d'imposer : laisse choisir entre deux variantes.</li>
-    <li>Valorise la présence et l'effort, jamais le classement.</li>
-    <li>Aucun commentaire sur le poids, la silhouette ou l'alimentation.</li>
-    <li>Demande l'accord avant toute correction manuelle, et annonce-la.</li>
+    <li>Propose au lieu d'imposer : laisse choisir entre deux variantes. Supervision par un spécialiste de l'exercice et motivation autonome réduisent les abandons. <span class="src">Vancampfort 2021.</span></li>
+    <li>Effet plus fort en groupe et avec une consigne claire. <span class="src">Noetel 2024.</span></li>
+    <li>Aucun commentaire sur le poids, la silhouette ou l'alimentation. Accord demandé avant toute correction manuelle.</li>
   </ul>
 
-  <h2>Boxe sans contact</h2>
+  <h2>Boxe sans contact <span class="ev p">○ Préliminaire</span></h2>
+  <p class="sm">Une revue de 16 documents et une étude pilote seulement (Bozdarov 2022 ; MBBT 2025). À proposer en complément, pas comme base du programme.</p>
   <ul>
-    <li>Aucun contact entre patients : pas d'assaut, pas de sparring. Cibles : sac ou paos tenus par toi seul.</li>
-    <li>Gants ou bandes, 2 m d'espace entre deux patients.</li>
-    <li>Technique et rythme avant la puissance. Jamais d'image qui vise une personne.</li>
+    <li>Aucun contact entre patients. Cibles : sac ou paos tenus par toi seul.</li>
+    <li>Gants ou bandes, 2 m entre deux patients. Technique et rythme avant la puissance.</li>
     <li>Patient qui s'énerve : pause, respiration lente, autre atelier, transmission à l'équipe.</li>
-    <li>Chaque round se termine par 3 respirations lentes.</li>
   </ul>
 
-  <details class="src">
-    <summary>Sources scientifiques (23)</summary>
-    <ol>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/29800984/">Gordon 2018, JAMA Psychiatry – musculation et dépression</a></li>
-      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10870815/">Noetel 2024, BMJ – exercice et dépression</a></li>
-      <li><a href="https://researchers.westernsydney.edu.au/en/publications/epa-guidance-on-physical-activity-as-a-treatment-for-severe-menta/">Stubbs 2018, EPA – troubles psychiques sévères</a></li>
-      <li><a href="https://arro.anglia.ac.uk/id/eprint/706424">Vancampfort 2021 – abandons et motivation</a></li>
-      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10208401/">Li 2023, Front Physiol – addictions</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/37426738/">Bozdarov 2022 – boxe et santé mentale</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/39913542/">MBBT 2025, PLoS One – boxe sans contact</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/31343601/">Fragala 2019, NSCA – renforcement</a></li>
-      <li><a href="https://openrepository.aut.ac.nz/items/efef3b25-6701-4fb5-bb82-55fcd2a26027/full">Zourdos 2016 – répétitions en réserve</a></li>
-      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6583412">Martínez-Velilla 2019, JAMA Intern Med – patients hospitalisés</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/34580864/">Hayden 2021, Cochrane – mal de dos chronique</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/31278997/">Bannuru 2019, OARSI – arthrose</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/9413448/">Thomeé 1997 – suivi de la douleur</a></li>
-      <li><a href="https://www.cochrane.org/news/new-cochrane-review-assesses-benefits-and-harms-exercise-preventing-falls-older-people-living">Sherrington 2019, Cochrane – chutes</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/10380242/">Jones 1999 – lever de chaise 30 s</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/1991946/">Podsiadlo 1991 – Timed Up and Go</a></li>
-      <li><a href="https://geriatrictoolkit.missouri.edu/balance/Normative_Values_for_the_Unipedal_Stance_Test_Springer-JGPT.pdf">Springer 2007 – appui sur une jambe</a></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/21790209/">Gugger 2011, CNS Drugs – hypotension orthostatique</a></li>
-      <li><a href="https://link.springer.com/article/10.1007/s41999-023-00837-3">Eur Geriatr Med 2023 – antipsychotiques et chutes</a></li>
-      <li><a href="https://ajp.psychiatryonline.org/doi/10.1176/appi.ajp.157.8.1327">Am J Psychiatry 2000 – tolérance à la chaleur</a></li>
-      <li><a href="https://my.clevelandclinic.org/health/diseases/25207-lithium-toxicity">Cleveland Clinic – lithium</a></li>
-      <li><a href="https://www.has-sante.fr/upload/docs/application/pdf/2018-10/guide_aps_vf.pdf">HAS 2022 – prescription d'activité physique</a></li>
-      <li><a href="https://www.has-sante.fr/upload/docs/application/pdf/2022-08/fiche_aps_schizophrenie_vf.pdf">HAS 2022 – fiche schizophrénie</a></li>
-    </ol>
+  <h2>Niveau de preuve de l'appli</h2>
+  <table class="stack"><thead><tr><th>Élément</th><th>Source</th><th>Niveau</th></tr></thead><tbody>
+    <tr><td>Bienfaits de la musculation et de l'exercice</td><td>Gordon 2018, Noetel 2024, EPA 2018</td><td>Méta-analyses</td></tr>
+    <tr><td>Format du circuit 1 min / 30 s</td><td>Firth 2017, en psychiatrie</td><td>Étude pilote</td></tr>
+    <tr><td>Niveaux par le SPPB</td><td>Guralnik 1994, Vivifrail</td><td>Test validé, programme testé en essai</td></tr>
+    <tr><td>Exercices d'équilibre et de jambes</td><td>Programme Otago</td><td>Méta-analyse (moins de chutes et de décès)</td></tr>
+    <tr><td>Exercices du haut du corps et du tronc</td><td>NSCA, ACSM, Cochrane lombalgie</td><td>Recommandations d'experts</td></tr>
+    <tr><td>Intensité et progression</td><td>OMNI, test de la parole, ACSM 2009</td><td>Outils validés, recommandation</td></tr>
+    <tr><td>Douleur pendant l'effort</td><td>Silbernagel 2007, Smith 2017</td><td>Essai randomisé, méta-analyse</td></tr>
+    <tr><td>Boxe sans contact</td><td>Bozdarov 2022</td><td>Préliminaire</td></tr>
+  </tbody></table>
+
+  <details class="refs">
+    <summary id="srcsum">Toutes les sources</summary>
+    <ol id="srclist"></ol>
     <p class="sm mut">Les liens demandent une connexion. Tout le reste de l'appli marche hors ligne.</p>
   </details>
   <p class="sm mut">Outil d'aide pour l'éducateur sportif. Il ne remplace pas l'avis de l'équipe médicale.</p>
@@ -391,86 +393,121 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const store={get(k,d){try{const v=localStorage.getItem('cc.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cc.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('cc2.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cc2.'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV=['<span class="lv l1">● N1</span>','<span class="lv l2">●● N2</span>','<span class="lv l3">●●● N3</span>'];
+const EVL={v:'<span class="ev v">✔ Testé</span>',r:'<span class="ev r">◆ Recommandé</span>',p:'<span class="ev p">○ Préliminaire</span>'};
 
 /* ---------- données ---------- */
 const ST=[
-["Assis-debout","Chaise haute, mains sur les cuisses","Chaise standard, bras croisés","Squat goblet, haltère de 4 à 10 kg","Se lever en expirant, s'asseoir lentement"],
-["Tirage à l'élastique","Assis, élastique léger","Debout, élastique moyen","Élastique fort, pause 2 s bras pliés","Omoplates serrées"],
-["Boxe","Shadow, directs lents","Sac : direct-direct-crochet","Sac : combinaisons de 3 à 4 coups + esquive","Technique avant la force, garde haute"],
-["Montée de marche","Marche de 10 cm, main au mur","Marche de 20 cm","Marche de 20 cm avec haltères","Tout le pied sur la marche"],
-["Pompes inclinées","Contre le mur","Mains sur une table","Mains sur un banc bas","Corps gainé, descente en 2 s"],
-["Équilibre","Pieds décalés, main au mur","Pieds alignés talon-pointe, un doigt au mur","Sur une jambe, passer un ballon autour de la taille","Changer de pied à mi-temps"],
-["Pallof press","Assis, élastique léger","Debout, élastique moyen","En fente, élastique fort","Le buste ne tourne pas, on souffle en poussant"],
-["Lancer de ballon","Passe poitrine, ballon mou de 1 kg, assis possible","Ballon de 2 à 3 kg, debout","Lancer en rotation, de côté, alterner","Rattraper sans se précipiter"]];
+["Assis-debout","Chaise haute, mains sur les cuisses","Chaise standard, bras croisés","Haltère contre la poitrine (goblet)","Se lever en expirant, s'asseoir lentement","Otago (sit to stand), épreuve du SPPB","v"],
+["Tirage à l'élastique","Assis, élastique léger","Debout, élastique moyen","Élastique fort, pause 2 s bras pliés","Omoplates serrées, coudes près du corps","NSCA : tirages pour les grands groupes musculaires","r"],
+["Cardio sur place","Marche sur place, assis ou debout","Montées de genoux","Sauts écart (star jumps)","N1 parle en phrases, N3 quelques mots","Exercice aérobie (Noetel 2024, EPA 2018) ; star jumps : Firth 2017","v"],
+["Montée de marche","Marche de 10 cm, main au mur","Marche de 20 cm","Marche de 20 cm avec haltères","Tout le pied sur la marche","Otago (stair walking)","v"],
+["Pompes inclinées","Contre le mur","Mains sur une table","Mains sur un banc bas","Corps gainé, descente en 2 s","Firth 2017 (press-ups) ; NSCA (presses)","r"],
+["Équilibre","Talon-pointe immobile, main sur un support","Marche talon-pointe","Sur une jambe, sans appui","Chaise à côté, changer de pied à mi-temps","Otago (tandem stance, tandem walk, one leg stand)","v"],
+["Fente","Fente statique, main sur une chaise","Fente arrière alternée","Fente arrière avec haltères","Petit pas, genou avant au-dessus du pied","Firth 2017 (lunges) ; NSCA","r"],
+["Développé vertical","Bâton sans charge, assis","Haltères légers, assis","Haltères, debout","Pas de charge au-dessus de la tête si somnolence ou tremblements","Firth 2017 (shoulder press) ; NSCA","r"]];
 
-const MAT=["8 chaises sans accoudoirs","Élastiques de 3 résistances","Haltères de 2 à 10 kg ou bouteilles d'eau","Ballon mou de 1 kg et ballon lesté de 2 à 3 kg","Marche ou step de 10 et 20 cm","Sac de frappe et gants","Plots pour numéroter les ateliers","Téléphone chargé (chrono), enceinte","Eau pour tous, salle aérée","Fiche de suivi imprimée"];
+const MAT=["8 chaises sans accoudoirs","Élastiques de 3 résistances","Haltères de 1 à 10 kg ou bouteilles d'eau","Bâton (manche à balai)","Marche ou step de 10 et 20 cm","Plots pour numéroter les ateliers","Téléphone chargé (chrono), enceinte","Eau pour tous, salle aérée","Fiche de suivi imprimée"];
 
-const ZN={j:"Jambes",t:"Tronc et dos",h:"Haut du corps",e:"Équilibre",b:"Boxe"};
+const ZN={j:"Jambes",e:"Équilibre",t:"Tronc",h:"Haut du corps",b:"Boxe"};
+const LB="Exercice pour lombalgie efficace (Cochrane 2021) ; ce type précis : preuve faible";
+const BX="Boxe sans contact : preuves préliminaires (Bozdarov 2022)";
 const EX=[
-["j","Assis-debout","Chaise haute ou coussin, mains sur les cuisses","Chaise standard, bras croisés","Squat goblet avec haltère, descente en 3 s","Pieds largeur de bassin, genoux dans l'axe des pieds",0],
-["j","Montée de marche","Marche de 10 cm, main au mur","Marche de 20 cm","Marche de 30 cm avec haltères","Tout le pied sur la marche, pousser avec la jambe du haut",0],
-["j","Pont fessier","Deux pieds, petite amplitude","Tenue 3 s en haut","Une jambe, ou pieds surélevés","Expirer en montant, dos neutre",1],
-["j","Charnière de hanche (soulevé de terre roumain)","Bâton le long du dos, sans charge","Kettlebell posée sur un plot","Haltères ou kettlebell, amplitude complète","Fesses en arrière, dos plat, jamais arrondi",0],
-["j","Fente","Fente statique, main sur une chaise","Fente arrière alternée","Fente marchée avec haltères","Petit pas au début, genou avant au-dessus du pied",0],
-["j","Écartement de hanche","Allongé sur le côté","Debout, élastique au-dessus des genoux","Pas chassés, élastique aux chevilles, demi-squat","Bassin immobile",1],
-["j","Extension de genou assis","Sans charge, tenue 3 s","Élastique ou lest de 1 kg","Lest de 2 à 3 kg, descente en 3 s","Utile en cas de douleur de genou, amplitude sans douleur",0],
-["j","Chaise contre le mur (isométrie)","15 s, genoux peu fléchis","30 s, angle moyen","45 s, cuisses presque horizontales","Respirer, ne jamais bloquer l'air",0],
-["j","Mollets sur pointes","Deux pieds, mains au mur","Deux pieds sur une marche, talons dans le vide","Une jambe","Montée 1 s, descente 3 s",0],
-["t","Gainage ventral","Mains contre un mur, 20 s","À genoux au sol, 20 à 30 s","Sur les pieds, 30 à 45 s","Ligne droite épaules-bassin, respiration libre",1],
-["t","Gainage latéral","Épaule contre un mur, 15 s","Au sol sur les genoux, 20 s","Jambes tendues, 30 s","Hanches hautes, pas de rotation",1],
-["t","Dead bug","Pieds au sol, bras seuls","Bras et jambe opposés","Bras et jambe tendus, haltère léger","Bas du dos collé au sol, expiration longue",1],
-["t","Bird dog (quadrupédie)","Lever un bras ou une jambe","Bras et jambe opposés, tenue 3 s","Coude touche le genou sous le corps entre chaque","Dos plat, bassin qui ne bascule pas",1],
-["t","Pallof press (anti-rotation, élastique)","Assis","Debout, pieds largeur d'épaules","En fente ou avec pas latéral","Le buste ne tourne pas",0],
-["t","Porter de valise / fermier","Deux charges de 2 kg, 10 m","Deux charges de 6 à 8 kg, 20 m","Une seule charge côté droit puis gauche, 20 m","Buste vertical, petits pas",0],
-["t","Curl-up de McGill","Mains sous le creux du dos, tête soulevée de 2 cm","Coudes décollés du sol","Tenue 10 s, plus de répétitions","Le cou ne tire pas, le regard reste au plafond",1],
-["t","Chat-vache (mobilité)","Assis sur une chaise","En quadrupédie, lent","Enchaîné avec respiration rythmée","Amplitude sans douleur",1],
-["t","Livre ouvert (rotation du haut du dos)","Assis, bras croisés","Allongé sur le côté","Tenue 5 s en ouverture + respiration","Genoux serrés, bassin fixe",1],
-["h","Tirage horizontal (rowing)","Assis, élastique léger","Debout, élastique moyen","Un bras avec haltère, main en appui sur un banc","Omoplates serrées, coudes près du corps",0],
-["h","Pompes inclinées","Contre un mur","Mains sur une table ou un banc","Au sol, sur les genoux ou les pieds","Corps gainé, descente contrôlée",1],
-["h","Développé couché au sol","Bouteilles d'eau ou 1 à 2 kg","Haltères de 4 à 6 kg","Haltères de 8 à 12 kg, pause 1 s en bas","Coudes à 45° du corps",1],
-["h","Développé vertical","Bâton sans charge, assis","Haltères légers, assis","Haltères, debout","Bas du dos neutre. Pas de charge au-dessus de la tête si somnolence ou tremblements",0],
-["h","Écarté à l'élastique (pull-apart)","Bras bas, élastique léger","Bras à hauteur d'épaules","En Y, bras au-dessus de la tête","Le mouvement part des omoplates",0],
-["h","Rotation externe d'épaule","Coude au corps, élastique léger","Serviette roulée sous le bras, élastique moyen","Bras à 90° sur le côté","Lent, sans douleur",0],
-["h","Tirage vertical à l'élastique","Assis, élastique fixé en hauteur","À genoux, deux bras","Un bras, pause 2 s en bas","Coudes vers les poches",0],
-["h","Curl biceps et extension triceps","Bouteilles d'eau","Haltères de 3 à 5 kg","Haltères de 6 à 10 kg","Coudes fixes, sans élan",0],
-["h","Lancer de ballon lesté contre un mur","Passe poitrine, ballon mou de 1 kg","Ballon de 2 à 3 kg, plus vite","Lancer en rotation, de côté","Ballon mou, zone dégagée, coordination correcte",0],
-["h","Serrage de balle en mousse (préhension)","10 × 5 s par main","3 s de serrage fort, 15 répétitions","Tenue de charges lourdes (porter de valise)","Bon exercice assis pour les patients très fatigués",0],
-["e","Tenue debout pieds rapprochés","Pieds joints, 30 s","Un pied devant l'autre en décalé, 30 s","Pieds alignés talon-pointe, 30 s","Regard fixe devant soi",0],
-["e","Appui sur une jambe","10 s, une main sur le mur","20 s, un doigt sur le mur","30 s sans appui, puis tête qui tourne","Bassin horizontal",0],
-["e","Marche talon-pointe","Le long d'un mur, 3 m","Sur une ligne au sol, 5 m","En arrière, ou en portant un objet","Lent, sans regarder les pieds",0],
-["e","Pas de l'horloge","Pas devant et sur le côté","Pas dans 6 directions","8 directions, de plus en plus loin","Revenir au centre entre chaque pas",0],
-["e","Pas chassés et pas croisés","Pas chassés lents, 5 m","Pas croisés, 5 m","Enchaînement chassés-croisés-demi-tour","Bonne entrée vers le jeu de jambes de la boxe",0],
-["e","Marche avec changements","Marche + arrêt au signal","Changements de vitesse et demi-tours","Slalom entre plots + double tâche","Sol dégagé, chaussures fermées",0],
-["e","Double tâche","Compter à voix haute en marchant","Citer des prénoms ou des villes","Compter à rebours de 3 en 3","Ton ludique, aucune pression sur les erreurs",0],
-["e","Se relever du sol","Apprendre la technique à partir d'une chaise basse","Depuis un tapis, avec chaise d'appui","Sans appui, lentement","Pause assise avant de se lever (vertiges)",1],
-["b","Garde et déplacements","Garde, pas avant et arrière","Pas latéraux et pivots","Déplacements au signal, changements de direction","Poids équilibré, pieds jamais croisés",0],
-["b","Shadow boxing","Directs bras avant et arrière, lents","Enchaînement direct-direct-crochet","Combinaisons de 3 à 4 coups + esquives","Revenir en garde après chaque coup",0],
-["b","Frappe au sac","Directs lents, 20 s","Direct-direct-crochet, 30 s","Rounds de 45 s, intensité soutenue","Poignet aligné, frapper avec les deux premières phalanges",0],
-["b","Paos avec l'éducateur","Cible fixe, un coup à la fois","Combinaisons annoncées","Combinaisons au signal visuel","Tu règles la cadence, le patient reste maître de sa force",0],
-["b","Esquives et rotations","Rotation du buste assis","Esquives rotatives debout, lentes","Esquives sous un élastique tendu","Fléchir les jambes, pas le dos",0],
-["b","Réaction et mémoire","Toucher le plot de la couleur annoncée","Combinaisons numérotées (1 = direct, 2 = crochet…)","Numéros mélangés + déplacements","Travail cognitif ludique, zéro pénalité",0],
-["b","Corde à sauter","Pas alternés sur place, sans corde","Sautillés sans corde","Vraie corde, 30 s","À éviter en cas de vertiges ou de douleurs articulaires",0]];
+["j","Assis-debout","Chaise haute, mains sur les cuisses","Chaise standard, bras croisés","Haltère contre la poitrine","Pieds largeur de bassin, genoux dans l'axe",0,"Otago ; épreuve du SPPB","v"],
+["j","Montée de marche","Marche de 10 cm, main au mur","Marche de 20 cm","Marche de 20 cm avec haltères","Tout le pied sur la marche",0,"Otago (stair walking)","v"],
+["j","Extension de genou assis","Sans charge, tenue 3 s","Lest de 1 kg à la cheville","Lest de 2 à 3 kg, descente en 3 s","Amplitude sans douleur",0,"Otago (knee extensor)","v"],
+["j","Flexion de genou debout","Sans charge, mains sur un support","Lest de 1 kg à la cheville","Lest de 2 à 3 kg","Genou aligné avec l'autre",0,"Otago (knee flexor)","v"],
+["j","Écartement de hanche debout","Sans charge, mains sur un support","Lest de 1 kg à la cheville","Lest de 2 à 3 kg, une main","Buste droit, pied vers l'avant",0,"Otago (hip abductor)","v"],
+["j","Mollets sur pointes","Deux mains sur un support","Bout des doigts sur le support","Sans appui","Montée 1 s, descente 3 s",0,"Otago (calf raises)","v"],
+["j","Relevés de pointes de pieds","Deux mains sur un support","Bout des doigts sur le support","Sans appui","Talons au sol, orteils vers le haut",0,"Otago (toe raises)","v"],
+["j","Fente","Fente statique, main sur une chaise","Fente arrière alternée","Fente arrière avec haltères","Genou avant au-dessus du pied",0,"Firth 2017 (lunges) ; NSCA","r"],
+["j","Charnière de hanche (soulevé de terre roumain)","Bâton le long du dos, sans charge","Kettlebell posée sur un plot","Haltères ou kettlebell","Dos plat, jamais arrondi",0,"NSCA : grands groupes musculaires","r"],
+["j","Pont fessier","Deux pieds, petite amplitude","Tenue 3 s en haut","Une jambe","Expirer en montant",1,"NSCA : grands groupes musculaires","r"],
+["e","Flexions de genoux (knee bends)","Deux mains sur un support","Une main","Sans appui","Descendre peu, talons au sol",0,"Otago","v"],
+["e","Marche arrière","Une main le long d'un plan de travail","Sans appui, près d'un mur","Sans appui, 10 pas × 4","Regard devant, pas réguliers",0,"Otago","v"],
+["e","Marche et demi-tour","Large demi-tour","Demi-tour en huit","Demi-tour serré, plus vite","Chaise à proximité",0,"Otago","v"],
+["e","Marche latérale","Pas chassés lents, une main au mur","Sans appui","10 pas de chaque côté × 4","Pieds qui ne se croisent pas",0,"Otago","v"],
+["e","Station talon-pointe (tandem)","Main sur un support, 10 s","Sans appui, 10 s","Sans appui, 30 s","Regard fixe devant soi",0,"Otago ; épreuve du SPPB","v"],
+["e","Marche talon-pointe","Le long d'un mur, main posée","Sans appui, 10 pas","Sans appui, 10 pas × 2","Lent, sans regarder les pieds",0,"Otago","v"],
+["e","Appui sur une jambe","Main sur un support, 10 s","Bout des doigts, 10 s","Sans appui, 30 s","Bassin horizontal",0,"Otago","v"],
+["e","Marche sur les talons","Une main au mur","Sans appui","10 pas × 4","Orteils relevés",0,"Otago","v"],
+["e","Marche sur la pointe des pieds","Une main au mur","Sans appui","10 pas × 4","Talons hauts, buste droit",0,"Otago","v"],
+["e","Marche arrière talon-pointe","Le long d'un mur, main posée","Sans appui","10 pas × 2","Seulement si la marche talon-pointe avant est sûre",0,"Otago","v"],
+["t","Gainage ventral","Mains contre un mur, 20 s","À genoux au sol, 20 à 30 s","Sur les pieds, 30 à 45 s","Ligne droite épaules-bassin",1,LB,"r"],
+["t","Gainage latéral","Épaule contre un mur, 15 s","Au sol sur les genoux, 20 s","Jambes tendues, 30 s","Hanches hautes",1,LB,"r"],
+["t","Dead bug","Pieds au sol, bras seuls","Bras et jambe opposés","Bras et jambe tendus","Bas du dos collé au sol",1,LB,"r"],
+["t","Bird dog (quadrupédie)","Lever un bras ou une jambe","Bras et jambe opposés, tenue 3 s","Tenue 5 s, 10 répétitions","Dos plat",1,LB,"r"],
+["t","Relevé de buste (crunch)","Mains sous le creux du dos, tête soulevée de 2 cm","Épaules décollées","Tenue 5 s en haut","Le cou ne tire pas",1,"Firth 2017 (crunches) ; "+LB,"r"],
+["h","Pompes inclinées","Contre un mur","Mains sur une table","Mains sur un banc bas ou au sol","Corps gainé",0,"Firth 2017 (press-ups) ; NSCA (presses)","r"],
+["h","Développé vertical","Bâton sans charge, assis","Haltères légers, assis","Haltères, debout","Pas de charge au-dessus de la tête si somnolence",0,"Firth 2017 (shoulder press) ; NSCA","r"],
+["h","Développé couché au sol","Bouteilles d'eau ou 1 à 2 kg","Haltères de 4 à 6 kg","Haltères de 8 à 12 kg","Coudes à 45° du corps",1,"NSCA (presses)","r"],
+["h","Tirage horizontal (rowing)","Assis, élastique léger","Debout, élastique moyen","Un bras avec haltère, appui sur un banc","Omoplates serrées",0,"NSCA : tirages","r"],
+["h","Tirage vertical à l'élastique","Assis, élastique fixé en hauteur","À genoux, deux bras","Un bras, pause 2 s en bas","Coudes vers les poches",0,"NSCA (pulldowns)","r"],
+["h","Curl biceps et extension triceps","Bouteilles d'eau","Haltères de 3 à 5 kg","Haltères de 6 à 10 kg","Coudes fixes, sans élan",0,"NSCA (curls, extensions)","r"],
+["h","Lancer de ballon contre un mur (puissance)","Passe poitrine, ballon mou de 1 kg","Ballon de 2 à 3 kg, plus vite","Lancer en rotation","Montée rapide, charge légère",0,"NSCA et ACSM : travail de puissance","r"],
+["b","Garde et déplacements","Garde, pas avant et arrière","Pas latéraux et pivots","Déplacements au signal","Pieds jamais croisés",0,BX,"p"],
+["b","Shadow boxing","Directs lents","Direct-direct-crochet","Combinaisons de 3 à 4 coups + esquives","Revenir en garde",0,BX,"p"],
+["b","Frappe au sac","Directs lents, 20 s","Direct-direct-crochet, 30 s","Rounds de 45 s","Poignet aligné",0,BX,"p"],
+["b","Paos avec l'éducateur","Cible fixe, un coup à la fois","Combinaisons annoncées","Combinaisons au signal visuel","Tu règles la cadence",0,BX,"p"],
+["b","Esquives et rotations","Rotation du buste assis","Esquives rotatives debout, lentes","Esquives sous un élastique tendu","Fléchir les jambes, pas le dos",0,BX,"p"]];
+
+const SRC=[
+["Firth 2017 – circuit en soins psychiatriques résidentiels","https://pmc.ncbi.nlm.nih.gov/articles/PMC5455809"],
+["Guralnik 1994 – Short Physical Performance Battery","https://academic.oup.com/geronj/article/49/2/M85/595537"],
+["Barème SPPB (guide COSA)","https://cosa.org.au/media/gjbdsm1f/how-to-guide_short-physical-performace-battery.pdf"],
+["Pavasini – SPPB et mortalité, méta-analyse","https://escholarship.org/uc/item/51h2w0f4"],
+["Classement Vivifrail par le SPPB (essai NCT07436715)","https://clinicaltrials.gov/study/NCT07436715"],
+["Casas-Herrero 2022 – Vivifrail, essai randomisé","https://doaj.org/article/595835036526473bbb5d28d75a8b7bd6"],
+["Vivifrail 2025 – méta-analyse","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12339439/"],
+["Thomas 2010 – programme Otago, méta-analyse","https://researchnow.flinders.edu.au/en/publications/does-the-otago-exercise-programme-reduce-mortality-and-falls-in-o/"],
+["Liste des exercices Otago","https://Www.physio-Pedia.com/Otago_Exercise_Programme"],
+["Livret Otago (échauffement)","https://www.ouh.nhs.uk/media/5xydterh/85619otago.pdf"],
+["Robertson 2003 – validation de l'échelle OMNI-RES","https://vufind-test.katalog.k.utb.cz/SummonRecord/FETCH-LOGICAL-c551t-ad50b0f1e5e68fd311680a33d90b5ed10b82b01f0459eca2a8c5d73b0ca8a29a2"],
+["Lagally 2006 – OMNI et Borg équivalentes","https://vufind-test.katalog.k.utb.cz/SummonRecord/FETCH-LOGICAL-c272t-2e1a9f5bed16467211a744954bacfe687f01984ea070e4157f6b5a5ca4d78d9d3/Details"],
+["Reed et Pipe 2014 – test de la parole","https://www.academia.edu/13329620/"],
+["Test de la parole – revue systématique 2022","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11266803/"],
+["ACSM 2009 – progression en musculation","https://pubmed.ncbi.nlm.nih.gov/19204579/"],
+["Fragala 2019 – NSCA, musculation des seniors","https://pubmed.ncbi.nlm.nih.gov/31343601/"],
+["Zourdos 2016 – répétitions en réserve","https://openrepository.aut.ac.nz/items/efef3b25-6701-4fb5-bb82-55fcd2a26027/full"],
+["Silbernagel 2007 – modèle de suivi de la douleur, essai randomisé","https://search.pedro.org.au/search-results/record-detail/18389"],
+["Smith 2017 – exercices douloureux, méta-analyse","https://pmc.ncbi.nlm.nih.gov/articles/PMC5739826"],
+["Gordon 2018 – musculation et dépression","https://pubmed.ncbi.nlm.nih.gov/29800984/"],
+["Noetel 2024 – exercice et dépression","https://pmc.ncbi.nlm.nih.gov/articles/PMC10870815/"],
+["Stubbs 2018 – EPA, troubles psychiques sévères","https://researchers.westernsydney.edu.au/en/publications/epa-guidance-on-physical-activity-as-a-treatment-for-severe-menta/"],
+["Vancampfort 2021 – abandons et motivation","https://arro.anglia.ac.uk/id/eprint/706424"],
+["Hayden 2021 – Cochrane, lombalgie chronique","https://pubmed.ncbi.nlm.nih.gov/34580864/"],
+["Sherrington 2019 – Cochrane, chutes","https://www.cochrane.org/news/new-cochrane-review-assesses-benefits-and-harms-exercise-preventing-falls-older-people-living"],
+["Jones 1999 – lever de chaise 30 s","https://pubmed.ncbi.nlm.nih.gov/10380242/"],
+["Podsiadlo 1991 – Timed Up and Go","https://pubmed.ncbi.nlm.nih.gov/1991946/"],
+["Barry 2014 – TUG et prédiction des chutes","https://pmc.ncbi.nlm.nih.gov/articles/PMC3924230"],
+["Lin 2024 – tests d'équilibre dans la schizophrénie","https://doaj.org/article/10eda558ca0f4b4689f0ed62a8e69acd"],
+["Springer 2007 – appui sur une jambe","https://geriatrictoolkit.missouri.edu/balance/Normative_Values_for_the_Unipedal_Stance_Test_Springer-JGPT.pdf"],
+["Bozdarov 2022 – boxe et santé mentale","https://pubmed.ncbi.nlm.nih.gov/37426738/"],
+["Gugger 2011 – antipsychotiques et hypotension orthostatique","https://pubmed.ncbi.nlm.nih.gov/21790209/"],
+["Antipsychotiques et chutes – Eur Geriatr Med 2023","https://link.springer.com/article/10.1007/s41999-023-00837-3"],
+["Tolérance à la chaleur sous antipsychotiques – Am J Psychiatry 2000","https://ajp.psychiatryonline.org/doi/10.1176/appi.ajp.157.8.1327"],
+["HAS 2022 – prescription d'activité physique ; fiche schizophrénie","https://www.has-sante.fr/upload/docs/application/pdf/2022-08/fiche_aps_schizophrenie_vf.pdf"],
+["ACSM 2019 – musculation pour la santé (repères résumés par ExRx)","https://exrx.net/WeightTraining/Guidelines.html"],
+["Cleveland Clinic – lithium et déshydratation","https://my.clevelandclinic.org/health/diseases/25207-lithium-toxicity"],
+["MBBT 2025 – boxe sans contact, étude pilote","https://pubmed.ncbi.nlm.nih.gov/39913542/"]];
 
 /* ---------- navigation ---------- */
 const VIEWS=['seance','chrono','exercices','tests','securite'];
 function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h=store.get('tab','seance');if(!VIEWS.includes(h))h='seance';VIEWS.forEach(v=>{$('#v-'+v).hidden=v!==h});$$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===h?'page':'false'));store.set('tab',h);window.scrollTo(0,0)}
 addEventListener('hashchange',route);
-
-/* segmented control helper */
-function seg(el,opts,val,onPick){const draw=()=>{el.innerHTML=opts.map(o=>`<button type="button" data-v="${esc(o[0])}" aria-pressed="${String(o[0])===String(val)}">${esc(o[1])}</button>`).join('')};draw();el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||el.dataset.lock==='1')return;val=b.dataset.v;draw();onPick(val)})}
+function seg(el,opts,val,onPick){const draw=()=>{el.innerHTML=opts.map(o=>`<button type="button" data-v="${esc(o[0])}" aria-pressed="${String(o[0])===String(val)}">${esc(o[1])}</button>`).join('')};draw();el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||el.dataset.lock==='1')return;val=b.dataset.v;draw();onPick(val)});return{set(v){val=v;draw()}}}
+const vers=(row,off,lvl)=>(lvl==='all'?[0,1,2]:[+lvl]).map(l=>`${LV[l]}<span>${esc(row[off+l])}</span>`).join('');
 
 /* ---------- séance ---------- */
 let matS=store.get('mat',[]);
 function drawMat(){$('#mat').innerHTML=MAT.map((m,i)=>`<label class="check"><input type="checkbox" data-i="${i}" ${matS[i]?'checked':''}><span>${esc(m)}</span></label>`).join('')}
 drawMat();
-$('#mat').addEventListener('change',e=>{const i=+e.target.dataset.i;matS[i]=e.target.checked;store.set('mat',matS)});
+$('#mat').addEventListener('change',e=>{matS[+e.target.dataset.i]=e.target.checked;store.set('mat',matS)});
 $('#matreset').addEventListener('click',()=>{matS=[];store.set('mat',matS);drawMat()});
-
 let stL=store.get('stL','all');
-function drawST(){$('#stlist').innerHTML=ST.map((s,i)=>{const rows=stL==='all'?[0,1,2].map(l=>`${LV[l]}<span>${esc(s[l+1])}</span>`).join(''):`${LV[+stL]}<span>${esc(s[+stL+1])}</span>`;return `<div class="ex"><h3>${i+1}. ${esc(s[0])}</h3><div class="lvl">${rows}</div><div class="sm mut">${esc(s[4])}</div></div>`}).join('')}
+function drawST(){$('#stlist').innerHTML=ST.map((s,i)=>`<div class="ex"><h3>${i+1}. ${esc(s[0])}</h3>${EVL[s[6]]}<div class="lvl">${vers(s,1,stL)}</div><div class="sm"><b>Consigne :</b> ${esc(s[4])}</div><div class="src">Source : ${esc(s[5])}</div></div>`).join('')}
 seg($('#stseg'),[['all','Tous'],['0','N1'],['1','N2'],['2','N3']],stL,v=>{stL=v;store.set('stL',v);drawST()});
 drawST();
 
@@ -478,65 +515,79 @@ drawST();
 let exZ=store.get('exZ','all'),exL=store.get('exL','all'),exQ='';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function drawZones(){$('#zones').innerHTML=[['all','Tout'],...Object.entries(ZN)].map(z=>`<button type="button" class="chip" data-z="${z[0]}" aria-pressed="${z[0]===exZ}">${esc(z[1])}</button>`).join('')}
-function drawEX(){const q=norm(exQ.trim());const list=EX.filter(e=>(exZ==='all'||e[0]===exZ)&&(!q||norm(e.slice(1,6).join(' ')).includes(q)));
- $('#excount').textContent=list.length+' exercice'+(list.length>1?'s':'')+' · 3 niveaux chacun';
- $('#exlist').innerHTML=list.length?list.map(e=>{const rows=exL==='all'?[0,1,2].map(l=>`${LV[l]}<span>${esc(e[l+2])}</span>`).join(''):`${LV[+exL]}<span>${esc(e[+exL+2])}</span>`;return `<div class="ex"><h3>${esc(e[1])}</h3><span class="tag">${esc(ZN[e[0]])}</span>${e[6]?'<span class="tag sol">Passage au sol selon niveau</span>':''}<div class="lvl">${rows}</div><div class="sm"><b>Points clés :</b> ${esc(e[5])}</div></div>`}).join(''):'<p class="mut">Aucun exercice ne correspond. Essaie un autre mot.</p>'}
+function drawEX(){const q=norm(exQ.trim());const list=EX.filter(e=>(exZ==='all'||e[0]===exZ)&&(!q||norm(e.slice(1,8).join(' ')).includes(q)));
+ $('#excount').textContent=list.length+' exercice'+(list.length>1?'s':'')+' · 3 niveaux chacun · source indiquée';
+ $('#exlist').innerHTML=list.length?list.map(e=>`<div class="ex"><h3>${esc(e[1])}</h3>${EVL[e[8]]}<span class="tag">${esc(ZN[e[0]])}</span>${e[6]?'<span class="tag sol">Passage au sol</span>':''}<div class="lvl">${vers(e,2,exL)}</div><div class="sm"><b>Points clés :</b> ${esc(e[5])}</div><div class="src">Source : ${esc(e[7])}</div></div>`).join(''):'<p class="mut">Aucun exercice ne correspond. Essaie un autre mot.</p>'}
 drawZones();
 $('#zones').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;exZ=b.dataset.z;store.set('exZ',exZ);drawZones();drawEX()});
 seg($('#exseg'),[['all','Tous'],['0','N1'],['1','N2'],['2','N3']],exL,v=>{exL=v;store.set('exL',v);drawEX()});
 $('#q').addEventListener('input',e=>{exQ=e.target.value;drawEX()});
 drawEX();
 
-/* ---------- tests ---------- */
-const T=['#t1','#t2','#t3','#t4','#t5'].map(s=>$(s));
-function lvlOf(i,v){if(i===0)return v<10?0:v<=15?1:2;if(i===1)return v>12?0:v>=8?1:2;return v<10?0:v<30?1:2}
-function calc(){const names=['Lever de chaise','Timed Up and Go','Appui sur une jambe'];const parts=[];let lv=3;
- [0,1,2].forEach(i=>{const raw=T[i].value;if(raw==='')return;const v=parseFloat(raw);if(isNaN(v))return;const l=lvlOf(i,v);parts.push(names[i]+' → N'+(l+1));lv=Math.min(lv,l)});
- if(!parts.length){$('#res').textContent='—';$('#res').className='result';$('#rwhy').textContent='Saisis au moins un test.';return}
- const why=[parts.join(' · ')];
- if(T[3].checked&&lv>0){lv=0;why.push('Situation du jour : niveau 1 imposé.')}
- if(lv===2&&!T[4].checked){lv=1;why.push('Niveau 3 possible après le feu vert médical.')}
- $('#res').innerHTML=['● Niveau 1','●● Niveau 2','●●● Niveau 3'][lv];$('#rwhy').textContent=why.join(' ')}
-T.forEach(x=>x.addEventListener('input',calc));T.forEach(x=>x.addEventListener('change',calc));
-$('#tclear').addEventListener('click',()=>{T.forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value=''});calc()});
+/* ---------- test SPPB ---------- */
+let b1=null,b2=null;
+const YN=[['1','Oui'],['0','Non']];
+const sb1=seg($('#b1'),YN,'',v=>{b1=v==='1';calc()}),sb2=seg($('#b2'),YN,'',v=>{b2=v==='1';calc()});
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isNaN(v)?null:v};
+function calc(){
+ const parts=[];let ok=true;
+ let bal=null;
+ if(b1===false)bal=0;
+ else if(b1===true){if(b2===false)bal=1;else if(b2===true){const t=num('#b3');if(t===null)ok=false;else bal=2+(t>=10?2:t>=3?1:0)}else ok=false}
+ else ok=false;
+ let gait=null;if($('#g0').checked)gait=0;else{const g=num('#g1');if(g===null)ok=false;else gait=g<4.82?4:g<=6.20?3:g<=8.70?2:g<60?1:0}
+ let ch=null;if($('#c0').checked)ch=0;else{const c=num('#c1');if(c===null)ok=false;else ch=c<=11.19?4:c<=13.69?3:c<=16.69?2:c<=60?1:0}
+ if(!ok){$('#res').textContent='—';$('#rcat').textContent='';$('#rwhy').textContent='Remplis les trois épreuves.'+(bal!==null||gait!==null||ch!==null?' Partiel : équilibre '+(bal??'?')+' · marche '+(gait??'?')+' · chaise '+(ch??'?'):'');return}
+ const tot=bal+gait+ch;
+ $('#res').textContent=tot+' / 12';
+ const cat=tot<=3?'Limitation sévère (Vivifrail A)':tot<=6?'Fragilité (Vivifrail B)':tot<=9?'Pré-fragilité (Vivifrail C)':'Robuste (Vivifrail D)';
+ let lv=tot<=3?-1:tot<=6?0:tot<=9?1:2;
+ const why=['Équilibre '+bal+' · marche '+gait+' · chaise '+ch+'.'];
+ if(lv>0&&$('#x2').checked){lv=0;why.push('Situation du jour : niveau 1.')}
+ if(lv===2&&!$('#x3').checked){lv=1;why.push('Niveau 3 après feu vert médical.')}
+ if($('#x1').checked)why.push('Risque de chute : équilibre surveillé de près, chaise toujours à portée de main.');
+ $('#rcat').innerHTML=esc(cat)+' → '+(lv<0?'pas de circuit collectif, programme individuel avec l\'équipe':LV[lv]);
+ $('#rwhy').textContent=why.join(' ')}
+['#b3','#g1','#c1'].forEach(s=>$(s).addEventListener('input',calc));
+['#g0','#c0','#x1','#x2','#x3'].forEach(s=>$(s).addEventListener('change',calc));
+$('#tclear').addEventListener('click',()=>{b1=b2=null;sb1.set('');sb2.set('');['#b3','#g1','#c1'].forEach(s=>$(s).value='');['#g0','#c0','#x1','#x2','#x3'].forEach(s=>$(s).checked=false);calc()});
 
-/* ---------- chrono ---------- */
-let R=store.get('R',3),P=store.get('P',120),snd=store.get('snd',true);
+/* ---------- chrono : 1 min d'effort, 30 s de récupération (Firth 2017) ---------- */
+const WORK=60,REST=30;
+let R=store.get('R',2),P=store.get('P',120),snd=store.get('snd',true);
 let segs=[],idx=0,acc=0,t0=0,run=false,iv=null,cues=new Set(),ctx=null,lock=null,started=false;
-function build(){segs=[];for(let r=1;r<=R;r++){for(let s=0;s<8;s++)segs.push({k:'st',r,s,d:60});if(r<R)segs.push({k:'pa',r,d:P})}}
+function build(){segs=[];for(let r=1;r<=R;r++){for(let s=0;s<8;s++){segs.push({k:'ef',r,s,d:WORK});if(!(r===R&&s===7))segs.push({k:'rc',r,s,d:REST})}if(r<R&&P>0)segs.push({k:'pa',r,d:P})}}
 const now=()=>performance.now();
 const el=()=>(acc+(run?now()-t0:0))/1000;
 function beep(f,ms,v){if(!snd||!ctx)return;try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+ms/1000+0.05)}catch(e){}}
 function pattern(n,f,ms,gap){for(let i=0;i<n;i++)setTimeout(()=>beep(f,ms,.35),i*gap)}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-function cueStart(){const sg=segs[idx];if(!sg)return;if(sg.k==='st'){beep(1320,450,.4);vib(300)}else{pattern(2,660,250,320);vib([150,100,150])}}
+function cueStart(){const sg=segs[idx];if(!sg)return;if(sg.k==='ef'){beep(1320,450,.4);vib(300)}else{pattern(2,520,220,300);vib([150,100,150])}}
 async function wake(on){try{if(on&&'wakeLock' in navigator&&document.visibilityState==='visible'){lock=await navigator.wakeLock.request('screen')}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
 function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function nextEf(i){for(let j=i+1;j<segs.length;j++)if(segs[j].k==='ef')return segs[j];return null}
 function tick(){let t=el();
  while(idx<segs.length&&t>=segs[idx].d){const over=t-segs[idx].d;idx++;cues.clear();acc=over*1000;t0=now();t=over;if(idx<segs.length)cueStart();else{finish();return}}
- const sg=segs[idx],rem=sg.d-t;
- if(sg.k==='st'){[30,40,45].forEach((m,i)=>{if(t>=m&&!cues.has(m)){cues.add(m);pattern(i+1,440,180,260);vib(120)}})}
- [3,2,1].forEach(n=>{if(rem<=n&&!cues.has('c'+n)){cues.add('c'+n);beep(880,90,.3)}});
+ const rem=segs[idx].d-t;
+ [3,2,1].forEach(n=>{if(rem<=n&&!cues.has(n)){cues.add(n);beep(880,90,.3)}});
  render()}
 function finish(){run=false;clearInterval(iv);iv=null;idx=segs.length;wake(false);pattern(3,1320,200,250);vib([200,100,200,100,200]);render()}
-function render(){const band=$('#band'),done=idx>=segs.length;
+function showVers(s,label){const row=ST[s];$('#vers').innerHTML=`<div class="ex"><div class="sm mut">${esc(label)}</div><h3>${s+1}. ${esc(row[0])}</h3><div class="lvl">${vers(row,1,'all')}</div><div class="sm"><b>Consigne :</b> ${esc(row[4])}</div></div>`}
+function render(){const band=$('#band'),done=idx>=segs.length,busy=run||(started&&!done);
  $('#bgo').textContent=done?'Recommencer':run?'Pause':started?'Reprendre':'Démarrer';
- ['#segR','#segP'].forEach(s=>{$(s).dataset.lock=(run||(started&&!done))?'1':'0';$(s).style.opacity=(run||(started&&!done))?'.5':'1'});
- if(done){band.className='clockband done';$('#cmeta').textContent='Circuit terminé · '+R+' tours';$('#cname').textContent='Retour au calme';$('#clock').textContent='0:00';$('#cprog').style.width='100%';$('#cnext').textContent='Marche lente, respiration, étirements doux';lanes(null,0);return}
+ ['#segR','#segP'].forEach(s=>$(s).dataset.lock=busy?'1':'0');
+ if(done){band.className='clockband done';$('#cmeta').textContent='Circuit terminé · '+R+' tours';$('#cname').textContent='Retour au calme · 5 min';$('#clock').textContent='0:00';$('#cprog').style.width='100%';$('#cnext').textContent='Marche lente, puis étirements doux';$('#vers').innerHTML='';return}
  const sg=segs[idx],t=el(),rem=sg.d-t;
  $('#clock').textContent=fmt(rem);$('#cprog').style.width=Math.min(100,t/sg.d*100)+'%';
- if(sg.k==='st'){band.className='clockband';$('#cmeta').textContent=(started?'':'Prêt · ')+'Atelier '+(sg.s+1)+' / 8 · Tour '+sg.r+' / '+R;$('#cname').textContent=ST[sg.s][0];
-  const nx=segs[idx+1];$('#cnext').textContent=!nx?'Ensuite : fin du circuit':nx.k==='pa'?'Ensuite : pause de '+fmt(P):'Ensuite : '+ST[nx.s][0]}
- else{band.className='clockband pa';$('#cmeta').textContent='Fin du tour '+sg.r+' / '+R;$('#cname').textContent='Pause : eau, assis';$('#cnext').textContent='Ensuite : tour '+(sg.r+1)+', '+ST[0][0]}
- lanes(sg,t)}
-function lanes(sg,t){const W=[30,40,45];[0,1,2].forEach(i=>{const L=$('#lane'+i),st=L.querySelector('.st'),cur=L.querySelector('.cur');
- if(!sg||sg.k!=='st'){L.classList.add('off');cur.style.left='0%';st.textContent=sg?'Pause':'Terminé';return}
- cur.style.left=Math.min(100,t/60*100)+'%';
- if(i===0&&sg.r>=3){L.classList.add('off');st.textContent='Marche / repos';return}
- L.classList.remove('off');st.textContent=t<W[i]?'Effort · '+Math.ceil(W[i]-t)+' s':'Récup · '+Math.ceil(60-t)+' s'})}
+ if(sg.k==='ef'){band.className='clockband';$('#cmeta').textContent=(started?'Effort':'Prêt')+' · Atelier '+(sg.s+1)+' / 8 · Tour '+sg.r+' / '+R;$('#cname').textContent=ST[sg.s][0];
+  const nx=nextEf(idx);$('#cnext').textContent=nx?'Ensuite : récupération 30 s, puis '+ST[nx.s][0]:'Dernier atelier';showVers(sg.s,'Pendant l\'effort')}
+ else{band.className='clockband rc';const nx=nextEf(idx);
+  if(sg.k==='rc'){$('#cmeta').textContent='Récupération · changement d\'atelier';$('#cname').textContent=nx?'Vers '+(nx.s+1)+'. '+ST[nx.s][0]:'Fin';$('#cnext').textContent='Souffler, se placer, préparer le matériel'}
+  else{$('#cmeta').textContent='Fin du tour '+sg.r+' / '+R;$('#cname').textContent='Pause eau, assis';$('#cnext').textContent='Ensuite : tour '+(sg.r+1)}
+  if(nx)showVers(nx.s,'Atelier suivant');else $('#vers').innerHTML=''}}
 function reset(){run=false;clearInterval(iv);iv=null;started=false;build();idx=0;acc=0;cues.clear();wake(false);render()}
 $('#bgo').addEventListener('click',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}
- if(idx>=segs.length){reset()}
+ if(idx>=segs.length)reset();
  if(run){acc+=now()-t0;run=false;clearInterval(iv);iv=null;wake(false);render();return}
  const first=!started;started=true;run=true;t0=now();iv=setInterval(tick,100);wake(true);if(first&&acc===0)cueStart();render()});
 function jump(d){if(idx>=segs.length&&d>0)return;idx=Math.max(0,Math.min(segs.length-1,(idx>=segs.length?segs.length:idx)+d));acc=0;t0=now();cues.clear();if(run)cueStart();render()}
@@ -545,15 +596,16 @@ $('#breset').addEventListener('click',reset);
 function drawSnd(){$('#bsnd').textContent=snd?'Son activé':'Son coupé';$('#bsnd').setAttribute('aria-pressed',String(snd))}
 $('#bsnd').addEventListener('click',()=>{snd=!snd;store.set('snd',snd);drawSnd()});drawSnd();
 seg($('#segR'),[[2,'2'],[3,'3'],[4,'4']],R,v=>{R=+v;store.set('R',R);reset()});
-seg($('#segP'),[[60,'1 min'],[120,'2 min'],[180,'3 min']],P,v=>{P=+v;store.set('P',P);reset()});
+seg($('#segP'),[[0,'Aucune'],[60,'1 min'],[120,'2 min']],P,v=>{P=+v;store.set('P',P);reset()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run){wake(true);tick()}});
 reset();
 
-/* ---------- installation, réseau, hors ligne ---------- */
+/* ---------- sources, installation, hors ligne ---------- */
+$('#srcsum').textContent='Toutes les sources ('+SRC.length+')';$('#srclist').innerHTML=SRC.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
 const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
 if(!standalone&&!store.get('instx',false))$('#install').hidden=false;
 $('#installx').addEventListener('click',()=>{$('#install').hidden=true;store.set('instx',true)});
-function net(){$('#net').textContent=navigator.onLine?'Renforcement et circuit · 3 niveaux':'Hors connexion · tout fonctionne'}
+function net(){$('#net').textContent=navigator.onLine?'Consignes sourcées · 3 niveaux':'Hors connexion · tout fonctionne'}
 addEventListener('online',net);addEventListener('offline',net);net();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 route();
