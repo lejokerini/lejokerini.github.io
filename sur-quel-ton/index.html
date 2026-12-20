@@ -187,7 +187,7 @@ function render(){
   $('scoreBox').hidden=S.phase==='setup';
   if(S.phase==='setup'){
     $('cardBox').innerHTML='';
-    $('plist').innerHTML=P.map((p,i)=>`<div class="prow"><input id="pn${i}" data-i="${i}" value="${esc(p.n)}" maxlength="16" aria-label="Nom du joueur ${i+1}"><button data-del="${i}" aria-label="Retirer ${esc(p.n)}">✕</button></div>`).join('');
+    $('plist').innerHTML=P.map((p,i)=>`<div class="prow"><input id="pn${i}" data-i="${i}" value="${esc(p.n)}" maxlength="20" aria-label="Nom du joueur ${i+1}"><button data-del="${i}" aria-label="Retirer ${esc(p.n)}">✕</button></div>`).join('');
     $('addP').disabled=P.length>=8;
     const duo=P.length===2;
     $('goalLab').textContent=duo?'Nombre de manches (chacun joue une fois par manche)':'Partie en';
@@ -203,14 +203,14 @@ function render(){
     $('cardBox').innerHTML=cardHTML();
     const p=P[S.deal],n=S.nums[S.deal];
     st.innerHTML=S.shown
-      ?`<p class="soft">${esc(p.n)}, ton numéro secret</p><div class="num">${n}</div><p class="secret">${esc(S.sits[n-1])}</p><div class="acts"><button id="hideB" class="go">C'est retenu, je cache</button></div>`
-      :`<p class="soft">Distribution des numéros (${S.deal+1}/${P.length})</p><p class="who big">Passe le téléphone à ${esc(p.n)}</p><p class="soft">Les autres, on ne regarde pas l'écran !</p><div class="acts"><button id="showB" class="go">Je suis ${esc(p.n)}, voir mon numéro</button>${S.deal===0?'<button id="reroll">Changer de carte</button>':''}</div>`;
+      ?`<p class="soft">${esc(p.n)}, ton numéro secret</p><div class="num">${n}</div><p class="secret">${esc(S.sits[n-1])}</p><div class="acts"><button id="hideB" class="go">C'est retenu, je cache</button>${freeNums().length?'<button id="otherN">Autre numéro</button>':''}<button id="reroll">Changer de carte</button></div>${S.deal>0?'<p class="soft">Changer de carte oblige tout le monde à revoir son numéro.</p>':''}`
+      :`<p class="soft">Distribution des numéros (${S.deal+1}/${P.length})</p><p class="who big">Passe le téléphone à ${esc(p.n)}</p>${S.note?`<p style="font-weight:700">${esc(S.note)}</p>`:''}<p class="soft">Les autres, on ne regarde pas l'écran !</p><div class="acts"><button id="showB" class="go">Je suis ${esc(p.n)}, voir mon numéro</button>${S.deal===0?'<button id="reroll">Changer de carte</button>':''}</div>`;
   }
   if(S.phase==='play'&&S.duo){
     const a=actorIdx(),b=1-a,n=S.nums[a],A=esc(P[a].n),B=esc(P[b].n),tot=S.round>S.len?S.len:S.round;
     $('cardBox').innerHTML=cardHTML(S.step==='reveal'?n:0);
-    if(S.step==='secret')st.innerHTML=`<p class="soft">Manche ${tot}/${S.len} · tour ${S.done+1}/2</p><p class="who big">Passe le téléphone à ${A}</p><p class="soft">${B}, ne regarde pas l'écran !</p><div class="acts"><button id="secB" class="go">Je suis ${A}, voir mon numéro</button>${S.done===0?'<button id="reroll">Changer de carte</button>':''}</div>`;
-    if(S.step==='shown')st.innerHTML=`<p class="soft">${A}, ton numéro secret</p><div class="num">${n}</div><p class="secret">${esc(S.sits[n-1])}</p><div class="acts"><button id="hideD" class="go">C'est retenu, je cache</button></div>`;
+    if(S.step==='secret')st.innerHTML=`<p class="soft">Manche ${tot}/${S.len} · tour ${S.done+1}/2</p><p class="who big">Passe le téléphone à ${A}</p><p class="soft">${B}, ne regarde pas l'écran !</p><div class="acts"><button id="secB" class="go">Je suis ${A}, voir mon numéro</button><button id="reroll">Changer de carte</button></div>`;
+    if(S.step==='shown')st.innerHTML=`<p class="soft">${A}, ton numéro secret</p><div class="num">${n}</div><p class="secret">${esc(S.sits[n-1])}</p><div class="acts"><button id="hideD" class="go">C'est retenu, je cache</button><button id="otherN">Autre numéro</button><button id="reroll">Changer de carte</button></div>`;
     if(S.step==='guess')st.innerHTML=`<p class="who big">${A}, à toi de jouer</p><p>Dis « ${esc(S.phrase)} » sur le ton de ta situation, puis donne le téléphone à ${B}.</p><p style="font-weight:700;margin:14px 0 0">${B}, quel numéro ?</p><div class="grid">${[1,2,3,4,5,6,7,8].map(i=>`<button data-guess="${i}">${i}</button>`).join('')}</div>`;
     if(S.step==='reveal'){const ok=S.guess===n;st.innerHTML=`<p class="who big ${ok?'ok':'ko'}">${ok?'Bien vu !':'Raté…'}</p><p>${B} a dit ${S.guess}, c'était le <b>${n}</b> : ${esc(S.sits[n-1])}</p><div class="acts"><button id="nextD" class="go">${S.done===1&&S.round>=S.len?'Voir le score':'Suivant'}</button></div>`}
   }
@@ -247,6 +247,7 @@ function render(){
 }
 
 let timer=null;
+const freeNums=()=>[1,2,3,4,5,6,7,8].filter(n=>!S.nums.includes(n));
 const PK='sqt-profiles',isDef=n=>/^Joueur \d+$/.test(n),low=n=>n.trim().toLowerCase();
 const loadP=()=>{try{const a=JSON.parse(localStorage.getItem(PK));return Array.isArray(a)?a:[]}catch(e){return[]}};
 const saveP=a=>{try{localStorage.setItem(PK,JSON.stringify(a))}catch(e){}};
@@ -276,14 +277,18 @@ document.addEventListener('click',e=>{
   if(t.dataset.l){S.len=+t.dataset.l;render();return}
   if(t.dataset.th){const k=t.dataset.th,th=S.themes||(S.themes=[]);const i=th.indexOf(k);if(i>=0){if(th.length>1)th.splice(i,1)}else th.push(k);render();return}
   if(t.dataset.guess){const a=actorIdx();S.guess=+t.dataset.guess;bump(P[a].n,'joues');if(S.guess===S.nums[a]){S.team++;bump(P[1-a].n,'trouves')}S.step='reveal';render();return}
-  if(id==='reroll'){S.round--;newRound()}
+  if(id==='reroll'){const dl=S.deal,sh=S.shown,dn=S.done,st=S.step;S.round--;newRound();
+    if(S.duo){S.done=dn;S.step=st==='shown'?'shown':'secret'}
+    else if(dl===0&&sh){S.shown=true}
+    else if(dl>0){S.note='Nouvelle carte : tout le monde revoit son numéro.'}}
+  if(id==='otherN'){const f=freeNums();if(f.length){const i=S.duo?actorIdx():S.deal,old=S.nums[i];const g=f.filter(n=>n!==old);S.nums[i]=(g.length?g:f)[Math.floor(Math.random()*(g.length||f.length))]}}
   if(id==='secB')S.step='shown';
   if(id==='hideD')S.step='guess';
   if(id==='nextD'){S.done++;S.step='secret';S.guess=0;if(S.done>=2){if(S.round>=S.len){finishGame()}else newRound()}}
   if(id==='addP'){if(P.length<8){P.push({n:`Joueur ${P.length+1}`,s:0});render();$('pn'+(P.length-1))?.select()}return}
   if(id==='startG'||id==='again'){P.forEach(p=>p.s=0);ensure(P.map(p=>p.n));S.duo=P.length===2;S.len=S.len||8;S.team=0;if(!S.themes?.length)S.themes=[...DEF_TH];S.round=0;S.usedP=[];newRound()}
   if(id==='toSetup'){S.phase='setup'}
-  if(id==='showB')S.shown=true;
+  if(id==='showB'){S.shown=true;S.note=''}
   if(id==='hideB'){S.shown=false;S.deal++;if(S.deal>=P.length){S.phase='play';S.done=0;S.step='act';S.peek=false}}
   if(id==='peekB')S.peek=!S.peek;
   if(id==='voteB'){S.peek=false;S.step='vote';render();countdown();return}
