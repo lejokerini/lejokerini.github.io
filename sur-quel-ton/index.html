@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff5fa2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sur quel ton ?">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Sur quel ton ?</title>
+<meta name="claude:search" content="Jeu d'ambiance à plusieurs sur un seul téléphone : chaque joueur reçoit en secret le numéro d'une situation et doit dire la phrase de la manche sur ce ton, puis les autres devinent le numéro. Le téléphone distribue les numéros, gère les tours et compte les points. Se joue à deux en équipe ou de 3 à 8, avec des thèmes classique, couple, amis, sport, boulot, famille, malaise et coquin. Grande carte rose et jaune, gros chiffres, style soirée entre amis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff5fa2,#2a0f1d);--card:light-dark(#fff,#3d1a2c);--ink:light-dark(#1a0f14,#ffe8f1);--soft:light-dark(#6b4a58,#d9a9bf);--sun:#ffe14d;--line:light-dark(#1a0f14,#ffe8f1);--onbg:light-dark(#1a0f14,#ffe8f1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--onbg);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:"Archivo Black",Impact,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go{background:var(--sun);color:#1a0f14;border-color:#1a0f14}
+.main{max-width:620px;margin:0 auto;padding:16px 16px 56px}
+.panel{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:6px 6px 0 var(--line);margin-bottom:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.acts button{flex:1 1 auto}
+.soft{color:var(--soft);font-size:14px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin:8px 0 18px}
+header h1{font-size:clamp(36px,10vw,54px)}
+header p{margin:4px 0 0;font-weight:500}
+#rulesBtn,#profBtn{min-height:44px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed var(--soft);padding:10px 0}
+.pl .soft{margin:2px 0 0}
+</style>
+<div class="main">
+<header><div><h1>Sur quel ton ?</h1><p>Une phrase, huit façons de la dire.</p></div><div class="opts"><button id="profBtn">Profils</button><button id="rulesBtn">Règles</button></div></header>
+
+<style>
+.prow{display:flex;gap:8px;margin-bottom:8px}
+.prow input{flex:1;font-size:16px;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:transparent}
+.prow button{width:48px;padding:0}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.panel h2{font-size:26px;margin-bottom:12px}
+</style>
+<section id="setup" class="panel" hidden>
+  <h2>Qui joue ?</h2>
+  <div id="plist"></div>
+  <button id="addP">+ Ajouter un joueur</button>
+  <div id="savedBox"></div>
+  <p class="soft">De 2 à 8 joueurs. À 2, vous jouez en équipe pour battre votre record.</p>
+  <p id="goalLab" style="margin:16px 0 0;font-weight:700">Partie en</p>
+  <div class="opts" id="goal"></div>
+  <p style="margin:16px 0 0;font-weight:700">Thèmes <span style="font-weight:400" class="soft">(mélange-les)</span></p>
+  <div class="opts" id="themes"></div>
+  <div class="acts"><button id="startG" class="go">Lancer la partie</button></div>
+</section>
+
+<style>
+.card{background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:22px;box-shadow:7px 7px 0 var(--line);overflow:hidden;margin-bottom:18px}
+.phrase{background:var(--sun);color:#1a0f14;padding:18px;border-bottom:3px solid var(--line);text-align:center}
+.phrase small{display:block;font-weight:700;font-size:13px;opacity:.75}
+.phrase .big{font-size:clamp(30px,9vw,46px);margin-top:4px;overflow-wrap:anywhere}
+.sits{list-style:none;margin:0;padding:8px 10px}
+.sits li{display:flex;gap:12px;align-items:center;padding:8px 6px;border-bottom:1px dashed var(--soft)}
+.sits li:last-child{border:0}
+.sits b{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--card);font-family:"Archivo Black",sans-serif}
+.sits li.hit{background:var(--sun);color:#1a0f14;border-radius:12px}
+</style>
+<div id="cardBox"></div>
+
+<style>
+.stage{text-align:center}
+.stage .who{font-size:clamp(28px,8vw,40px);overflow-wrap:anywhere}
+.num{font-family:"Archivo Black",sans-serif;font-size:min(42vw,170px);line-height:1;margin:8px 0;color:var(--bg);-webkit-text-stroke:3px var(--line)}
+.secret{font-weight:700;font-size:19px;margin:0 0 6px}
+.checks{display:grid;gap:8px;text-align:start;margin-top:12px}
+.checks label{display:flex;align-items:center;gap:12px;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font-weight:700;cursor:pointer}
+.checks input{width:24px;height:24px;accent-color:#ff5fa2}
+.count{font-family:"Archivo Black",sans-serif;font-size:72px;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.grid button{min-height:64px;font-family:"Archivo Black",sans-serif;font-size:28px}
+.ok{color:#1a8f4a}.ko{color:#d1342f}
+</style>
+<section id="stage" class="panel stage" aria-live="polite"></section>
+
+<style>
+.board{display:grid;gap:8px}
+.board div{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700;overflow:hidden}
+.board i{position:absolute;inset:0 auto 0 0;background:var(--sun);opacity:.55}
+.board span{position:relative;overflow-wrap:anywhere}
+.board div.now{box-shadow:4px 4px 0 var(--line)}
+.lab{font-weight:700;margin:0 0 8px}
+</style>
+<div id="scoreBox" hidden><p class="lab">Scores <span id="goalTxt" style="font-weight:400"></span></p><div id="board" class="board"></div></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:grid;place-items:center;padding:16px;z-index:9}
+.ov[hidden]{display:none}
+.ov .panel{max-width:520px;width:100%;max-height:88vh;overflow:auto;margin:0}
+.ov ol{padding-inline-start:20px;margin:0}
+.ov li{margin-bottom:8px}
+</style>
+<div id="profs" class="ov" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt">
+  <h2 id="pt">Profils</h2><div id="profList"></div>
+  <p class="soft">Les profils sont enregistrés sur ce téléphone. Ajoute-les en un geste quand tu prépares une partie.</p>
+  <div class="acts"><button id="pClose" class="go">Fermer</button></div>
+</div></div>
+<div id="rules" class="ov" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="rt">
+  <h2 id="rt">Comment on joue</h2>
+  <ol>
+    <li>Chaque manche, une phrase et 8 situations numérotées s'affichent.</li>
+    <li>Le téléphone passe de main en main : chacun découvre en secret son numéro, puis le cache.</li>
+    <li>À ton tour, dis la phrase sur le ton de ta situation. Pas de mime en plus, pas d'autres mots !</li>
+    <li>Les autres comptent « 3, 2, 1 » et montrent tous en même temps leur numéro avec les doigts.</li>
+    <li>On révèle : chaque joueur qui a trouvé gagne 1 point, et l'acteur gagne 1 point par joueur qui a trouvé.</li>
+  </ol>
+  <p><b>À 2 joueurs :</b> vous jouez en équipe. Chacun son tour, l'un joue et l'autre tape le numéro qu'il devine sur le téléphone. Chaque bonne réponse rapporte 1 point à l'équipe. Essayez de battre votre record !</p>
+  <div class="acts"><button id="rClose" class="go">C'est parti</button></div>
+</div></div>
+
+<script>
+{
+const CLASSIC_P=["Bonjour","Miaou","C'est pas possible","J'ai faim","Oh non…","Merci beaucoup","Pizza","On y va ?","T'es sérieux ?","Je t'aime","Allô ?","Coucou","Ça va ?","Wouah","Bravo","Attends…","Banane","Bonne nuit","C'est l'heure","Pardon","Encore ?","Il pleut","Au secours","Raclette","Joyeux anniversaire","Lundi","Oui","Non","Le wifi marche pas","Qui a mangé le dernier biscuit ?","Chaussette","Tiens tiens","Ah bon ?","Doucement","Vas-y","J'arrive","C'est moi","Patate","Où sont mes clés ?","Il est où le chat ?","Croissant","Tu m'as manqué","Je suis là","C'est fini","Ouvre la porte","Super","Quelle journée","Ça sent bon","Tout va bien","Coin coin"];
+const CLASSIC_S=["Tu dragues quelqu'un au bar","Tu présentes le journal télévisé","Tu viens de te cogner le petit orteil","Tu chuchotes dans une bibliothèque","Tu parles à un bébé","Tu motives ton équipe à la mi-temps","Tu es un pirate","Tu es un robot en fin de batterie","Tu es un vampire qui sort de son cercueil","Tu commentes un but en finale","Tu fais une déclaration d'amour","Tu es un enfant capricieux","Tu as la bouche pleine","Tu viens de gagner au loto","Tu es un espion en mission secrète","Tu es un roi qui parle à son peuple","Tu es un prof à bout de nerfs","Tu es mort de rire","Tu es au bord des larmes","Tu es frigorifié","Tu es essoufflé après un sprint","Tu es à moitié endormi","Tu es un chanteur d'opéra","Tu rappes","Tu es un cow-boy","Tu fais une pub à la télé","Tu as peur dans un film d'horreur","Tu es une mamie qui gâte ses petits-enfants","Tu es un vendeur au marché","Tu es un GPS","Tu es un serveur très snob","Tu es un peu pompette","Tu soulèves une charge très lourde","Tu défiles sur un podium","Tu es un poisson rouge","Tu es une star qui fait semblant d'être modeste","Tu es un zombie","Tu es un magicien qui fait son tour final","Tu fais un discours de mariage","Tu es caché et personne ne doit te trouver","Tu es un sergent instructeur","Tu es dans des montagnes russes","Tu es un pigeon","Tu téléphones avec un très mauvais réseau","Tu es jaloux","Tu es hyper fier de toi","Tu es très déçu","Tu mènes l'enquête","Tu es un influenceur qui lance sa vidéo","Tu es un arbitre qui siffle une faute","Tu fais un tuto maquillage","Tu es un fantôme","Tu dis ton tout premier mot","Tu viens de croquer un piment","Tu présentes la météo","Tu es un chevalier du Moyen Âge","Tu es un extraterrestre qui découvre la Terre","Tu passes un entretien d'embauche","Tu parles à ton crush pour la première fois","Tu es un dauphin","Tu fais une annonce à l'aéroport","Tu es un guide de musée","Tu es pilote de F1 à la radio","Tu es un ninja","Tu es une poule","Tu es en colère contre ton ordi","Tu fais du yoga ultra zen","Tu es en train de tomber","Tu as le hoquet","Tu laisses un vocal à ta mère","Tu es un pharaon","Tu vends un aspirateur au téléachat","Tu es un chat qui veut sa pâtée","Tu racontes un secret honteux","Tu es un chef cuisinier furieux","Tu es dans un dessin animé pour enfants","Tu es un commentateur de golf","Tu fais un bisou à travers l'écran","Tu es un lama sur le point de cracher","Tu es le DJ du camping","Tu fais une annonce au micro du supermarché","Tu es une IA qui bugue","Tu es le voisin qui se plaint du bruit","Tu es un démarcheur au téléphone","Tu es le videur d'une boîte de nuit","Tu es animateur de club de vacances","Tu es hôtesse de l'air en pleines turbulences","Tu es sur le point d'éternuer","Tu es une voyante qui ne voit rien","Tu es reporter en direct dans une tempête","Tu es un bébé phoque","Tu es dans l'ascenseur avec ton patron","Tu es un mouton","Tu es une sirène de pompiers","Tu es prof de yoga après dix cafés","Tu es un perroquet","Tu es le méchant du film qui révèle son plan","Tu es un astronaute en apesanteur","Tu es un serpent","Tu tournes une pub pour un yaourt","Tu présentes le tirage du loto","Tu es un hamster très stressé","Tu es un détective privé des années 50"];
+const THEMES={
+classique:{l:'Classique',p:CLASSIC_P,s:CLASSIC_S},
+couple:{l:'Couple',p:["Chéri ?","On mange quoi ce soir ?","C'est ton tour de faire la vaisselle","Tu m'aimes ?","Je suis pas fâché","Bisou","On regarde quoi ?","T'as vu l'heure ?","Ta mère a appelé","Laisse, je vais le faire","Rends-moi la couverture","C'est mon côté du lit","J'ai une surprise","On en reparlera","Mon cœur","Tu ronfles","On part en vacances","Je t'attends","Viens là","Tu as mis quoi dans le frigo ?"],
+s:["Tu fais semblant de ne pas être vexé","Tu t'excuses après une grosse bêtise","Tu réveilles ta moitié un dimanche matin","Tu proposes un dîner aux chandelles","Tu découvres qu'on a fini ta série sans toi","Tu présentes ta moitié à tes parents","Tu fais ta demande en mariage","Tu es jaloux d'un ex","Tu cherches la télécommande depuis dix minutes","Tu négocies qui sort la poubelle","Tu fais la queue chez IKEA depuis deux heures","Tu as oublié votre anniversaire de couple","Tu as froid sous la couette","Tu réclames un câlin","Tu rentres d'un week-end en amoureux","Tu choisis le resto depuis une heure","Tu dis au revoir sur le quai de la gare","Tu fais un compliment très sincère","Tu as faim et tu deviens grognon","Tu parles à votre plante comme à votre enfant","Tu te fais surprendre en train de chanter sous la douche","Tu dis « je t'aime aussi » au livreur","Tu rencontres les beaux-parents avec une tache sur la chemise","Tu as mangé la dernière part en cachette","Tu appelles ta moitié par le prénom de ton ex","Tu montres ton nouveau tatouage raté","Tu fais un massage sans aucune idée de ce que tu fais","Tu essaies d'être romantique mais tu as le hoquet","Tu sers ton premier plat fait maison, complètement brûlé","Tu te bats pour le dernier oreiller","Ta moitié lit tes vieux messages d'ado à voix haute","Tu fais le mort pour ne pas te lever","Tu choisis un prénom pour votre futur chat","Tu montes un meuble IKEA à deux","Tu dis que tu es prêt alors que tu es encore en pyjama","Tu as raté la sortie d'autoroute à cause de l'autre","Tu fais une scène pour une chaussette qui traîne","Tu imites ta belle-mère","Tu découvres que ta moitié dort la bouche ouverte","Tu demandes « on est quoi, en fait ? »","Tu as envoyé à ton patron un message prévu pour ta moitié","Tu es pris en train de stalker son Instagram","Tu déclares ta flamme dans un fast-food","Tu fais une crise pour la dernière frite","Tu apportes le petit-déj au lit et tu renverses tout","Tu fais une déclaration d'amour en pleine dispute","Tu demandes pour la troisième fois « tu penses à quoi ? »","Tu découvres l'historique de commandes en ligne de ta moitié","Tu reçois un cadeau que tu détestes","Tu as perdu la bague de fiançailles","Tu imites ta moitié quand elle est malade","Tu fais semblant d'adorer sa playlist","Tu proposes un footing à deux à 6 h du matin","Tu dis « je suis pas jaloux » en étant hyper jaloux","Tu rentres d'un enterrement de vie de garçon","Tu caches une surprise de Noël très mal","Tu présentes officiellement ta moitié à ton chien","Tu racontes votre rencontre pour la centième fois"]},
+amis:{l:'Amis',p:["On sort ce soir ?","C'est qui qui conduit ?","T'as vu le groupe ?","Dernier verre","Je te dois combien ?","On commande ?","Raconte !","J'ai un dossier sur toi","C'est pas moi","Photo de groupe !","Qui vient ?","On se fait un apéro ?","Il est grillé","Je l'avais dit","Trop bien","On se fait un ciné ?","Encore une partie","T'es où ?","Allez on bouge","Tu me rappelles ?"],
+s:["Tu racontes un ragot croustillant","Tu annonces que tu es en couple","Tu es le dernier debout en fin de soirée","Tu fais les comptes du week-end","Tu viens de perdre et tu es mauvais perdant","Tu portes un toast à un anniversaire","Tu lis un message envoyé par erreur dans le groupe","Tu cries au karaoké","Tu organises un voyage et personne ne répond","Tu arrives en retard pour la dixième fois","Tu défends la pizza à l'ananas","Tu donnes des conseils de vie à un pote","Tu prends la photo de groupe","Tu spoiles la fin d'une série par accident","Tu veux récupérer ta place sur le canapé","Tu fais un vocal de cinq minutes","Tu retrouves un ami perdu de vue","Tu regardes un match entre potes","Tu es le GPS humain qui perd tout le monde","Tu réveilles tout le monde le lendemain de soirée","Tu salues quelqu'un qui saluait la personne derrière toi","Tu tiens la porte à quelqu'un beaucoup trop loin","Tu as oublié le prénom de la personne qui te parle depuis vingt minutes","Tu te réveilles au terminus du bus","Tu ris à une blague que tu n'as pas comprise","Tu as un épinard coincé dans les dents depuis le début du repas","Tu as la braguette ouverte depuis ce matin","Tu racontes une histoire qui ne finit jamais","Tu fais un câlin à quelqu'un qui te tendait la main","Tu tombes nez à nez avec ton ex au supermarché","Tu likes par erreur une photo de 2015","Tu chantes à fond en voiture au feu rouge et les voisins te regardent","Tu fais la bise à quelqu'un qui voulait juste un check","Tu racontes ton rêve le plus bizarre","Une mouette te pique ta frite","Tu caches que tu as cassé la lampe de ton pote","Tu appelles un ami par le mauvais prénom depuis des années","Tu rentres de soirée sans tes chaussures","Tu fais le discours de témoin et tu perds tes notes","Tu découvres que ton pote a fini l'apéro avant ton arrivée","Tu veux absolument faire un dernier bar","Tu perds au Monopoly et tu retournes le plateau","Tu prépares une soirée surprise et tu gaffes","Tu fais une imitation ratée d'un pote","Tu rates ton créneau devant tous tes amis","La réservation du resto est au mauvais nom","Tu es le seul à ne pas connaître la chanson","Tu partages l'addition au centime près","Tu cherches tes clés au fond du sac depuis cinq minutes","Tu es invité au mariage d'un pote que tu ne vois plus","Tu montres 400 photos de vacances","Tu viens de perdre un pari stupide","Tu racontes une blague et personne ne rit","Tu tentes un plongeon et c'est un plat","Tu essaies de motiver la bande pour aller courir"]},
+boulot:{l:'Boulot',p:["C'est urgent","On en parle en réunion","Tu peux me rappeler ?","J'ai pas reçu le mail","C'est pour hier","On fait un point ?","Je suis en télétravail","C'est validé","Merci pour ton retour","Vendredi, enfin","Le café est vide","Je pose mes congés","Qui a pris mon agrafeuse ?","On a un souci","Bonne pause"],
+s:["Tu annonces ta démission","Tu demandes une augmentation","Tu t'endors en pleine réunion","Tu te fais griller en train de jouer au solitaire","Tu es le stagiaire qui a cassé l'imprimante","Tu fais le pot de départ d'un collègue que tu détestes","Tu es en visio et ton chat marche sur le clavier","Tu présentes un projet que tu n'as pas préparé","Tu lances une « réunion rapide » qui dure deux heures","Tu as envoyé un mail à toute l'entreprise par erreur","Tu rapportes des croissants pour te faire pardonner","Ton yaourt a disparu du frigo commun","Tu fais semblant de travailler quand le chef passe","Tu inventes une excuse pour ton retard","Tu es coincé dans l'ascenseur avec le PDG","Tu annonces les résultats du trimestre","Tu proposes des idées nulles en brainstorming","Tu inaugures la nouvelle machine à café","Tu es en séminaire d'équipe à l'accrobranche","Tu chantes au karaoké du repas de Noël du boulot","Tu es le collègue qui téléphone beaucoup trop fort","Tu reçois un mail de ton chef à 23 h","Tu réponds au standard pour la première fois","Tu fais ton entretien annuel","Tu présentes un PowerPoint qui plante"]},
+famille:{l:'Famille',p:["Mets ton manteau","Range ta chambre","À table !","T'as fait tes devoirs ?","Bisous mamie","On arrive quand ?","Tu as grandi !","Encore un peu de gratin ?","Éteins la télé","Va te laver les mains","Tu ressembles à ton père","On n'est pas à l'hôtel ici","Il est où le chargeur ?","Bon anniversaire tonton","Qui a fini le chocolat ?"],
+s:["Tu es le tonton qui raconte une blague douteuse au repas","Tu es une mamie qui trouve que tu as maigri","Tu es un ado qui se lève à midi","Tu es un parent qui découvre le bulletin","Tu cherches tes lunettes qui sont sur ta tête","Tu ouvres un pull moche à Noël","Ton grand-père filme et ne sait pas cadrer","Tu es un enfant qui demande si c'est encore loin","Tu es la cousine qui se vante de tout","Tu découpes la dinde devant toute la famille","Tu racontes la honte d'enfance de ton frère","Tu es un parent qui essaie de parler comme les jeunes","Tu es un bébé qui refuse la purée","Tu es un papy qui s'endort devant le JT","Tu fais un discours aux noces d'or","Tu viens de casser le plat préféré de mamie","Tu es la tante qui demande « c'est pour quand le mariage ? »","Tu négocies la dernière part de bûche","Tu grondes ton enfant mais tu as envie de rire","Tu joues au Uno contre un enfant tricheur","Tu montres des photos de bébé à la nouvelle copine","Tu es le chien qui attend sous la table","Tu es un enfant qui vient de casser un vase","Tu es la belle-mère qui inspecte la poussière","Tu présentes ton premier amoureux à tes parents"]},
+sport:{l:'Sport',p:["Encore une série","Allez !","Respire","Plus vite","Garde ta garde","Ça brûle","Dernier round","Hydrate-toi","Jour de jambes","On lâche rien","Bien joué","Échauffement","Crampe !","Gagné","Trop lourd","C'est ma balle","Temps mort","Repos","Tape plus fort","Ton genou !"],
+s:["Tu es coach de muay thaï entre deux rounds","Tu fais la dernière répétition au squat","Tu commentes un combat de boxe, surexcité","Tu glisses dans les vestiaires devant toute l'équipe","Tu es un marathonien au 40e kilomètre","Tu sors de l'eau après un 200 mètres","Tu célèbres un but comme un footballeur","Tu es un supporter dans la tribune","Tu as un point de côté","Tu fais du gainage depuis trois minutes","Tu es juge de gym et tu donnes ta note","Tu es un champion en conférence de presse","Tu es un tennisman qui conteste une faute","Tu es un coach de fitness ultra énergique","Tu grimpes un col du Tour de France","Tu es un golfeur concentré avant son putt","Tu es un boxeur à la pesée","Tu découvres la salle de sport pour la première fois","Tu simules une blessure","Tu fais le discours d'avant finale","Tu as oublié ton short et tu t'entraînes en caleçon","Tu te prends ton propre ballon dans la figure","Tu rates le penalty décisif","Tu fais un selfie torse nu à la salle","Ton pantalon craque pendant un squat","Tu prends un coup là où ça fait très mal","Tu es le seul à applaudir dans un stade silencieux","Tu fais semblant de connaître l'exercice","Tu cours après le bus en tongs","Tu t'étires en poussant des bruits bizarres","Tu es le parent hystérique au bord du terrain","Tu fais du shadow boxing devant le miroir et quelqu'un te voit","Tu perds contre un enfant de 8 ans","Tu t'excuses auprès du sac de frappe","Tu as mangé un kebab juste avant le cardio","Tu arrives en haut des escaliers complètement mort","Tu commentes du curling avec passion","Tu t'échauffes beaucoup trop sérieusement pour une pétanque","Tu essaies d'enfiler une combinaison de plongée trop petite","Tu fêtes ta victoire alors que tu as perdu","Tu es un papy qui exagère ses exploits sportifs","Tu te fais mettre au sol par plus petit que toi","Tu oublies ta chorégraphie en pleine compétition","Tu tombes du tapis de course","Tu es choisi en dernier dans l'équipe","Tu fais le burpee de trop","Tu es maître-nageur mais tu ne sais pas nager","Tu prends une balle de tennis entre les deux yeux","Tu rates ta roulade en cours de gym","Tu fais tomber un haltère sur ton pied","Ton équipe vient de prendre 5-0","Tu t'emmêles dans ta corde à sauter","Tu fais ton geste de victoire avant la ligne d'arrivée","Tu parles avec ton protège-dents","Tu es coincé dans une posture de yoga","Tu découvres tes courbatures du lendemain","Tu montes sur la balance après les fêtes","Tu fais ton premier combat et tu as oublié tes gants"]},
+malaise:{l:'Malaise',p:["Oups","Désolé","C'était pas pour toi","Je peux tout expliquer","Euh…","Ah… salut","On fait comme si de rien n'était","Personne n'a vu ?","C'est gênant","Je me suis trompé","Bon appétit","Toi aussi","Il est où mon téléphone ?","Ça m'arrive tout le temps","Je plaisantais","Tu m'as entendu ?","Ah, c'est vous !","On peut recommencer ?","Je savais pas","Pardon madame"],
+s:["Tu réponds « toi aussi » au serveur qui dit bon appétit","Tu fais coucou à quelqu'un qui ne te répond pas","Tu glisses devant tout le monde dans la rue","Ton ventre gargouille pendant une minute de silence","Tu restes coincé dans le tourniquet du métro","Tu réalises que ton micro était allumé en visio","Tu es surpris en train de parler tout seul","Tu as envoyé la capture d'écran à la personne concernée","Ton compliment sonne comme une insulte","Tu attends un check qui ne vient jamais","Tu cries « Maman ! » à la caisse du supermarché","Tu rentres dans une vitre très propre","Tu as gardé l'étiquette de ta chemise toute la journée","Ta carte est refusée devant tout le monde","Tu salues quelqu'un, mais ce n'est pas la bonne personne","Tu commences une phrase et tu oublies la fin","Tu es le seul à applaudir l'atterrissage de l'avion","Ton réveil sonne en plein cinéma","Tu danses sur le trottoir avec un inconnu pour se croiser","Tu chantes faux en solo au mariage","Tu as un fou rire en pleine réunion sérieuse","Tu te réveilles sur l'épaule d'un inconnu dans le train","Tu prononces mal le plat dans un restaurant chic","Tu arrives déguisé à une soirée pas déguisée","Ton téléphone vient de tomber dans les toilettes","Tu dis « je t'aime » en raccrochant avec ton patron","Tu as dit « bon appétit » au caissier","Tu tires une porte où c'est écrit « poussez »","Tu fais semblant d'être au téléphone pour éviter quelqu'un","Tu imites ton prof et il est juste derrière toi","Tu dis au revoir puis vous partez dans la même direction","Tu frappes à la mauvaise porte d'hôtel","Tu offres un cadeau qu'on t'avait offert","Tu as un trou au pantalon pendant une présentation","Tu éternues sur quelqu'un","Tu ris pendant l'hommage au poisson rouge d'un pote","Tu lis à voix haute la mauvaise feuille","Tu oublies le prénom des mariés pendant ton discours","Tu demandes un selfie à quelqu'un qui n'est pas célèbre","Ton chien aboie sur ta belle-mère","Tu te trompes de file et tu fais demi-tour devant tout le monde","Tu te cognes la tête dans la porte du bus","Tu restes enfermé dans les toilettes chez des amis","Tu prends la main d'un inconnu en croyant que c'est ta moitié","Tu te trompes de prénom en signant une carte d'anniversaire"]},
+coquin:{l:'Coquin',p:["Viens par ici","T'as pas chaud ?","Ce soir…","Ferme la porte","Éteins la lumière","Encore un peu","J'ai une idée","Tu sens bon","Approche","Chut…","On reste au lit ?","Ça te va bien","Enlève ta veste","Mmm…","Pas ici !","Tu me cherches ?","Les voisins vont entendre","J'adore quand tu fais ça","Plus doucement","Surprise…"],
+s:["Tu envoies un message coquin au mauvais destinataire","Tu fais une danse de séduction en chaussettes","Tu essaies d'enlever ton jean slim de façon sexy","Tu murmures des mots doux avec une voix de crooner","Tu proposes un bain moussant aux chandelles","Tu fais un strip-tease mais la fermeture éclair est coincée","Tes parents vous surprennent en pleine séance de bisous","Tu lis à voix haute un roman d'amour très chaud","Tu dragues ta moitié comme au premier rendez-vous","Tu fais semblant d'avoir mal au dos pour avoir un massage","Tu portes une tenue sexy qui gratte","Tu essaies d'être sexy en mangeant des spaghettis","Tu proposes « une petite sieste » avec un clin d'œil","Tu ouvres ton cadeau coquin devant ta grand-mère","Tu fais du pied sous la table, mais au mauvais pied","Tu lis la liste de courses avec une voix sensuelle","Tu lances un regard de braise avec une poussière dans l'œil","Les voisins tapent au mur","Tu fais un bisou dans le cou par surprise","Tu es jaloux du kiné de ta moitié","Tu dis « on a le temps » alors que les invités arrivent dans cinq minutes","Tu sors de la douche en serviette et le livreur sonne","Ton selfie séduisant est gâché par le flash","Tu prends une pose sexy et une crampe te tombe dessus","Tu proposes un jeu de rôle, et ton personnage est contrôleur SNCF","Ton clin d'œil ressemble à un tic nerveux","Tu proposes un massage à l'huile d'olive de cuisine","Tu envoies un emoji aubergine à ta mamie","Ta moue sexy te donne une tête de poisson","Le patron de ta moitié lit ton mot doux","Ton dos lâche pendant une danse sensuelle","Tu fais une proposition romantique en plein IKEA","Tu dis des mots doux avec un accent italien raté","Tu couvres ta moitié de bisous et elle ronfle","Tu caches la lingerie quand ta mère débarque","Tu t'es beaucoup trop parfumé avant un rendez-vous","Ton regard langoureux se fige quand la visio freeze","Tu chuchotes ta flamme dans un bus bondé","Tu te glisses dans le lit avec les pieds gelés","Tu tentes un slow sur de la techno"]}
+};
+const DEF_TH=Object.keys(THEMES).filter(k=>k!=='coquin');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const GOALS=[10,15,20];
+
+let S;
+const fresh=()=>({phase:'setup',players:[{n:'Joueur 1',s:0},{n:'Joueur 2',s:0},{n:'Joueur 3',s:0}],goal:15,len:8,duo:false,team:0,themes:[...DEF_TH],guess:0,round:0,phrase:'',sits:[],nums:[],deal:0,shown:false,actor:0,step:'act',peek:false,usedP:[],winner:null});
+
+function newRound(){
+  S.round++;
+  const TH=S.themes?.length?S.themes:Object.keys(THEMES);
+  const PP=TH.flatMap(t=>THEMES[t].p),SS=[...new Set(TH.flatMap(t=>THEMES[t].s))];
+  let pool=PP.filter(p=>!S.usedP.includes(p));if(!pool.length){S.usedP=[];pool=PP}
+  S.phrase=pool[Math.floor(Math.random()*pool.length)];S.usedP.push(S.phrase);
+  S.usedS=S.usedS||[];let sp=SS.filter(x=>!S.usedS.includes(x));if(sp.length<8){S.usedS=[];sp=SS}
+  S.sits=shuffle(sp).slice(0,8);S.usedS.push(...S.sits);
+  S.nums=shuffle([1,2,3,4,5,6,7,8]).slice(0,S.players.length);
+  S.phase='deal';S.deal=0;S.shown=false;S.actor=(S.round-1)%S.players.length;S.done=0;S.step='act';S.peek=false;S.guess=0;
+  if(S.duo){S.phase='play';S.step='secret'}
+}
+const actorIdx=()=>(S.actor+S.done)%S.players.length;
+
+function cardHTML(hit){
+  return `<div class="card"><div class="phrase"><small>Manche ${S.round} · la phrase</small><div class="big">« ${esc(S.phrase)} »</div></div><ol class="sits">${S.sits.map((s,i)=>`<li class="${hit===i+1?'hit':''}"><b>${i+1}</b><span>${esc(s)}</span></li>`).join('')}</ol></div>`;
+}
+
+const saveState=()=>{try{localStorage.setItem('sqt-state',JSON.stringify(S))}catch(e){}};
+function render(){
+  queueMicrotask(saveState);
+  const P=S.players;
+  $('setup').hidden=S.phase!=='setup';
+  $('stage').hidden=S.phase==='setup';
+  $('scoreBox').hidden=S.phase==='setup';
+  if(S.phase==='setup'){
+    $('cardBox').innerHTML='';
+    $('plist').innerHTML=P.map((p,i)=>`<div class="prow"><input id="pn${i}" data-i="${i}" value="${esc(p.n)}" maxlength="16" aria-label="Nom du joueur ${i+1}"><button data-del="${i}" aria-label="Retirer ${esc(p.n)}">✕</button></div>`).join('');
+    $('addP').disabled=P.length>=8;
+    const duo=P.length===2;
+    $('goalLab').textContent=duo?'Nombre de manches (chacun joue une fois par manche)':'Partie en';
+    $('goal').innerHTML=duo?[5,8,10].map(l=>`<button data-l="${l}" aria-pressed="${S.len===l}">${l} manches</button>`).join(''):GOALS.map(g=>`<button data-g="${g}" aria-pressed="${S.goal===g}">${g} points</button>`).join('');
+    const th=S.themes||[];
+    $('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-th="${k}" aria-pressed="${th.includes(k)}">${t.l}</button>`).join('');
+    const sv=loadP();
+    $('savedBox').innerHTML=sv.length?`<p style="margin:16px 0 6px;font-weight:700">Profils enregistrés <span class="soft" style="font-weight:400">(touche pour ajouter ou retirer)</span></p><div class="opts">${sv.map((p,i)=>`<button data-pf="${i}" aria-pressed="${P.some(x=>low(x.n)===low(p.n))}">${esc(p.n)}</button>`).join('')}</div>`:'';
+    return;
+  }
+  const st=$('stage');
+  if(S.phase==='deal'){
+    $('cardBox').innerHTML=cardHTML();
+    const p=P[S.deal],n=S.nums[S.deal];
+    st.innerHTML=S.shown
+      ?`<p class="soft">${esc(p.n)}, ton numéro secret</p><div class="num">${n}</div><p class="secret">${esc(S.sits[n-1])}</p><div class="acts"><button id="hideB" class="go">C'est retenu, je cache</button></div>`
+      :`<p class="soft">Distribution des numéros (${S.deal+1}/${P.length})</p><p class="who big">Passe le téléphone à ${esc(p.n)}</p><p class="soft">Les autres, on ne regarde pas l'écran !</p><div class="acts"><button id="showB" class="go">Je suis ${esc(p.n)}, voir mon numéro</button>${S.deal===0?'<button id="reroll">Changer de carte</button>':''}</div>`;
+  }
+  if(S.phase==='play'&&S.duo){
+    const a=actorIdx(),b=1-a,n=S.nums[a],A=esc(P[a].n),B=esc(P[b].n),tot=S.round>S.len?S.len:S.round;
+    $('cardBox').innerHTML=cardHTML(S.step==='reveal'?n:0);
+    if(S.step==='secret')st.innerHTML=`<p class="soft">Manche ${tot}/${S.len} · tour ${S.done+1}/2</p><p class="who big">Passe le téléphone à ${A}</p><p class="soft">${B}, ne regarde pas l'écran !</p><div class="acts"><button id="secB" class="go">Je suis ${A}, voir mon numéro</button>${S.done===0?'<button id="reroll">Changer de carte</button>':''}</div>`;
+    if(S.step==='shown')st.innerHTML=`<p class="soft">${A}, ton numéro secret</p><div class="num">${n}</div><p class="secret">${esc(S.sits[n-1])}</p><div class="acts"><button id="hideD" class="go">C'est retenu, je cache</button></div>`;
+    if(S.step==='guess')st.innerHTML=`<p class="who big">${A}, à toi de jouer</p><p>Dis « ${esc(S.phrase)} » sur le ton de ta situation, puis donne le téléphone à ${B}.</p><p style="font-weight:700;margin:14px 0 0">${B}, quel numéro ?</p><div class="grid">${[1,2,3,4,5,6,7,8].map(i=>`<button data-guess="${i}">${i}</button>`).join('')}</div>`;
+    if(S.step==='reveal'){const ok=S.guess===n;st.innerHTML=`<p class="who big ${ok?'ok':'ko'}">${ok?'Bien vu !':'Raté…'}</p><p>${B} a dit ${S.guess}, c'était le <b>${n}</b> : ${esc(S.sits[n-1])}</p><div class="acts"><button id="nextD" class="go">${S.done===1&&S.round>=S.len?'Voir le score':'Suivant'}</button></div>`}
+  }
+  if(S.phase==='play'&&!S.duo){
+    const a=actorIdx(),n=S.nums[a];
+    $('cardBox').innerHTML=cardHTML(S.step==='reveal'?n:0);
+    if(S.step==='act')st.innerHTML=`<p class="soft">Joueur ${S.done+1}/${P.length}</p><p class="who big">À ${esc(P[a].n)} de jouer</p><p>Dis « ${esc(S.phrase)} » sur le ton de ta situation.</p>${S.peek?`<div class="num">${n}</div><p class="secret">${esc(S.sits[n-1])}</p>`:''}<div class="acts"><button id="peekB">${S.peek?'Cacher':'Revoir mon numéro'}</button><button id="voteB" class="go">C'est joué, on vote</button></div>`;
+    if(S.step==='vote')st.innerHTML=`<p class="who big">Tout le monde vote !</p><div class="count" id="cd">3</div><p>Au signal, montrez votre numéro avec les doigts en même temps.</p><div class="acts"><button id="revB" class="go">Révéler</button></div>`;
+    if(S.step==='reveal')st.innerHTML=`<p class="soft">${esc(P[a].n)} avait le</p><div class="num">${n}</div><p class="secret">${esc(S.sits[n-1])}</p><p style="font-weight:700;margin:12px 0 0">Qui a trouvé ?</p><div class="checks">${P.map((p,i)=>i===a?'':`<label><input type="checkbox" id="ck${i}" data-i="${i}">${esc(p.n)}</label>`).join('')}</div><div class="acts"><button id="okB" class="go">Valider les points</button></div>`;
+  }
+  if(S.phase==='roundEnd'){
+    $('cardBox').innerHTML=cardHTML();
+    st.innerHTML=`<p class="who big">Fin de la manche ${S.round}</p><p class="soft">Nouvelle phrase, nouvelles situations, nouveaux numéros.</p><div class="acts"><button id="nextR" class="go">Manche suivante</button></div>`;
+  }
+  if(S.phase==='end'&&S.duo){
+    $('cardBox').innerHTML='';
+    const max=S.len*2,rec=S.prevRec||0;
+    const r=S.team/max,mot=r===1?'Télépathie totale !':r>=.75?'Vous êtes sur la même longueur d\'onde.':r>=.5?'Pas mal du tout !':'Il va falloir mieux articuler…';
+    st.innerHTML=`<p class="soft">Score d'équipe</p><div class="num">${S.team}/${max}</div><p class="secret">${mot}</p><p class="soft">${S.team>rec?`Nouveau record pour ${esc(P[0].n)} & ${esc(P[1].n)} !`:`Votre record : ${rec}/${max}`}</p><div class="acts"><button id="again" class="go">Rejouer</button><button id="toSetup">Changer les réglages</button></div>`;
+  }
+  if(S.phase==='end'&&!S.duo){
+    $('cardBox').innerHTML='';
+    const top=Math.max(...P.map(p=>p.s)),w=P.filter(p=>p.s===top).map(p=>p.n);
+    st.innerHTML=`<p class="soft">Victoire avec ${top} points</p><p class="who big">${esc(w.join(' et '))} ${w.length>1?'gagnent':'gagne'} !</p><div class="acts"><button id="again" class="go">Rejouer</button><button id="toSetup">Changer les joueurs</button></div>`;
+  }
+  if(S.duo){
+    $('goalTxt').textContent=`· en équipe, ${S.len} manches`;
+    $('board').innerHTML=`<div class="now"><i style="width:${S.team/(S.len*2)*100}%"></i><span>${esc(P[0].n)} & ${esc(P[1].n)}</span><span>${S.team} / ${S.len*2}</span></div>`;
+    return;
+  }
+  const max=Math.max(1,S.goal),a=S.phase==='play'?actorIdx():-1;
+  $('goalTxt').textContent=`· premier à ${S.goal}`;
+  $('board').innerHTML=[...P.map((p,i)=>({...p,i}))].sort((x,y)=>y.s-x.s).map(p=>`<div class="${p.i===a?'now':''}"><i style="width:${Math.min(100,p.s/max*100)}%"></i><span>${esc(p.n)}</span><span>${p.s}</span></div>`).join('');
+}
+
+let timer=null;
+const PK='sqt-profiles',isDef=n=>/^Joueur \d+$/.test(n),low=n=>n.trim().toLowerCase();
+const loadP=()=>{try{const a=JSON.parse(localStorage.getItem(PK));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const saveP=a=>{try{localStorage.setItem(PK,JSON.stringify(a))}catch(e){}};
+const blank=n=>({n,parties:0,victoires:0,trouves:0,joues:0});
+function ensure(names){const a=loadP();names.forEach(n=>{if(!isDef(n)&&!a.some(x=>low(x.n)===low(n)))a.push(blank(n))});saveP(a)}
+function bump(name,f,v=1){if(isDef(name))return;const a=loadP();let p=a.find(x=>low(x.n)===low(name));if(!p){p=blank(name);a.push(p)}p[f]=(p[f]||0)+v;saveP(a)}
+function drawProfs(){const a=loadP();$('profList').innerHTML=a.length?a.map((p,i)=>`<div class="pl"><div><b>${esc(p.n)}</b><p class="soft">${p.parties||0} partie${p.parties>1?'s':''} · ${p.victoires||0} victoire${p.victoires>1?'s':''} · ${p.trouves||0} bonne${p.trouves>1?'s':''} réponse${p.trouves>1?'s':''} · ${p.joues||0} fois acteur</p></div><button data-pdel="${i}" aria-label="Supprimer ${esc(p.n)}">✕</button></div>`).join(''):`<p>Aucun profil pour l'instant. Donne un vrai nom aux joueurs et lance une partie : ils seront enregistrés.</p>`}
+function finishGame(){
+  const P=S.players;P.forEach(p=>bump(p.n,'parties'));
+  if(S.duo){const k='sqt-rec-'+S.len+'-'+P.map(p=>low(p.n)).sort().join('|');let r=0;try{r=+localStorage.getItem(k)||0;if(S.team>r)localStorage.setItem(k,S.team)}catch(e){}S.prevRec=r}
+  else{const top=Math.max(...P.map(p=>p.s));P.filter(p=>p.s===top).forEach(p=>bump(p.n,'victoires'))}
+  S.phase='end';
+}
+function countdown(){clearInterval(timer);let c=3;timer=setInterval(()=>{const el=$('cd');if(!el){clearInterval(timer);return}c--;el.textContent=c>0?c:'Go !';if(c<=0)clearInterval(timer)},800)}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const id=t.id,P=S.players;
+  if(id==='rulesBtn'){$('rules').hidden=false;return}
+  if(id==='profBtn'){drawProfs();$('profs').hidden=false;return}
+  if(id==='pClose'){$('profs').hidden=true;render();return}
+  if(t.dataset.pdel!=null){if(t.dataset.arm){const a=loadP();a.splice(+t.dataset.pdel,1);saveP(a);drawProfs()}else{t.dataset.arm=1;t.textContent='Supprimer ?';t.style.width='auto'}return}
+  if(t.dataset.pf!=null){const pr=loadP()[+t.dataset.pf];if(pr){const j=P.findIndex(x=>low(x.n)===low(pr.n));if(j>=0){if(P.length>2)P.splice(j,1)}else{const d=P.findIndex(x=>isDef(x.n));if(d>=0)P[d].n=pr.n;else if(P.length<8)P.push({n:pr.n,s:0})}}render();return}
+  if(id==='rClose'){$('rules').hidden=true;return}
+  if(t.dataset.del!=null){if(P.length>2){P.splice(+t.dataset.del,1);render()}return}
+  if(t.dataset.g){S.goal=+t.dataset.g;render();return}
+  if(t.dataset.l){S.len=+t.dataset.l;render();return}
+  if(t.dataset.th){const k=t.dataset.th,th=S.themes||(S.themes=[]);const i=th.indexOf(k);if(i>=0){if(th.length>1)th.splice(i,1)}else th.push(k);render();return}
+  if(t.dataset.guess){const a=actorIdx();S.guess=+t.dataset.guess;bump(P[a].n,'joues');if(S.guess===S.nums[a]){S.team++;bump(P[1-a].n,'trouves')}S.step='reveal';render();return}
+  if(id==='reroll'){S.round--;newRound()}
+  if(id==='secB')S.step='shown';
+  if(id==='hideD')S.step='guess';
+  if(id==='nextD'){S.done++;S.step='secret';S.guess=0;if(S.done>=2){if(S.round>=S.len){finishGame()}else newRound()}}
+  if(id==='addP'){if(P.length<8){P.push({n:`Joueur ${P.length+1}`,s:0});render();$('pn'+(P.length-1))?.select()}return}
+  if(id==='startG'||id==='again'){P.forEach(p=>p.s=0);ensure(P.map(p=>p.n));S.duo=P.length===2;S.len=S.len||8;S.team=0;if(!S.themes?.length)S.themes=[...DEF_TH];S.round=0;S.usedP=[];newRound()}
+  if(id==='toSetup'){S.phase='setup'}
+  if(id==='showB')S.shown=true;
+  if(id==='hideB'){S.shown=false;S.deal++;if(S.deal>=P.length){S.phase='play';S.done=0;S.step='act';S.peek=false}}
+  if(id==='peekB')S.peek=!S.peek;
+  if(id==='voteB'){S.peek=false;S.step='vote';render();countdown();return}
+  if(id==='revB'){clearInterval(timer);S.step='reveal'}
+  if(id==='okB'){
+    const a=actorIdx();let found=0;
+    document.querySelectorAll('.checks input:checked').forEach(c=>{P[+c.dataset.i].s+=1;found++});
+    P[a].s+=found;bump(P[a].n,'joues');document.querySelectorAll('.checks input:checked').forEach(c=>bump(P[+c.dataset.i].n,'trouves'));
+    S.done++;S.step='act';S.peek=false;
+    if(P.some(p=>p.s>=S.goal)){finishGame()}
+    else if(S.done>=P.length)S.phase='roundEnd';
+  }
+  if(id==='nextR')newRound();
+  render();window.scrollTo({top:0,behavior:'smooth'});
+});
+$('plist').addEventListener('input',e=>{const i=+e.target.dataset.i;if(S.players[i])S.players[i].n=e.target.value.trim()||`Joueur ${i+1}`});
+
+window.claude?.hot?.snapshot(()=>S);
+const start=d=>{if(!(d&&d.phase)){try{const x=JSON.parse(localStorage.getItem('sqt-state'));if(x&&x.phase&&x.players){d=x;d.shown=false;d.peek=false}}catch(e){}}S=d&&d.phase?d:fresh();render();if(!(d&&d.phase)){try{if(!localStorage.getItem('sqt-rules')){$('rules').hidden=false;localStorage.setItem('sqt-rules','1')}}catch(e){}}};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+</body>
+</html>
